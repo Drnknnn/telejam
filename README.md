@@ -14,8 +14,9 @@
 | `apps/web` | Webseite, Datenbank, Live-Server und Discord-Bot |
 | `apps/extension` | Plugin für Chrome, Edge, Brave, Opera und Firefox |
 | `packages/shared` | Sync-Logik, Protokoll und gemeinsame Oberfläche |
-| `docs` | [Gesamtplan](docs/PLAN.md), [Ton über Discord](docs/DISCORD.md), [Betrieb auf einem gemeinsamen VPS](docs/BETRIEB.md) |
-| `store` | Texte und Bilder für die Plugin-Stores |
+| `docs` | [Ton über Discord](docs/DISCORD.md) einrichten |
+| `store` | [Anleitung](store/BAUEN.md), um das Firefox-Plugin aus dem Quellcode nachzubauen |
+| `marke` | [Logo und Farben](marke/README.md), nicht unter der AGPL |
 
 Mitmachen: [CONTRIBUTING.md](CONTRIBUTING.md). Technische Namen wie `@flickmates/*` und die Datenbank stammen noch vom alten Projektnamen.
 
@@ -105,10 +106,10 @@ Der Browser-Test nutzt für Netflix und Prime nachgebaute Seiten, nicht die echt
 
 ## Plugin für eine andere Adresse
 
-Die Adresse der Webseite wird fest ins Plugin eingebaut: beim Bauen `WXT_APP_URL=https://…` setzen und auf dem Server `APP_URL` auf dieselbe Adresse. Für telejam.tv macht das `npm run build:extension:live`, für die Stores `npm run build:stores` (siehe [store/README.md](store/README.md)). Lade in einem Browser-Profil immer nur ein TeleJam-Plugin, sonst steuern zwei denselben Film.
+Die Adresse der Webseite wird fest ins Plugin eingebaut: beim Bauen `WXT_APP_URL=https://…` setzen und auf dem Server `APP_URL` auf dieselbe Adresse. Für telejam.tv macht das `npm run build:extension:live`, für die Stores `npm run build:stores`. Lade in einem Browser-Profil immer nur ein TeleJam-Plugin, sonst steuern zwei denselben Film.
 
 ## Lizenz
 
-[AGPL-3.0](LICENSE). Wer eine veränderte Fassung für andere betreibt, stellt auch deren Quelltext bereit (`SOURCE_URL`). Name, Logo und die Bilder in `marke/` gehören nicht zur Lizenz.
+[AGPL-3.0](LICENSE). Wer eine veränderte Fassung für andere betreibt, stellt auch deren Quelltext bereit (`SOURCE_URL`). Name, Logo und die Dateien in `marke/` gehören nicht zur Lizenz.
 
 Netflix, Prime Video, YouTube, Discord und TMDB sind Marken ihrer Inhaber. TeleJam gehört nicht zu ihnen und wird von ihnen nicht unterstützt. Filmdaten: [TMDB](https://www.themoviedb.org), Verfügbarkeit: JustWatch, Film-Links: [Wikidata](https://www.wikidata.org).

@@ -13,7 +13,9 @@ test-results/
 test-results
 .DS_Store
 
-# Nur für uns
+# Nur lokal
+.claude/
 .ssh-ziel
+/intern/
 /store/pakete/
 /apps/web/public/plugin/

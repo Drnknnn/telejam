@@ -67,12 +67,8 @@ Steht danach `Discord: bereit auf „…“` im Protokoll, klappt die Verbindung
 
 Den Bot darf immer nur **ein** TeleJam nutzen. Zwei gleichzeitig, etwa lokal und live, würden sich gegenseitig die Leute verschieben. Zum Entwickeln daher die vier Werte lokal leer lassen oder einen eigenen Testserver mit eigener App nehmen.
 
-1. Im Entwicklerportal unter „OAuth2“ zusätzlich `https://telejam.tv/discord/callback` als Redirect eintragen.
-2. Die Werte aus der lokalen Datei übertragen, in PowerShell:
-
-```powershell
-Select-String '^DISCORD_[A-Z_]+=' apps/web/.env.local | ForEach-Object Line | ssh SERVER telejam-discord
-```
+1. Im Entwicklerportal unter „OAuth2“ zusätzlich die Adresse deiner Seite als Redirect eintragen: `https://deine-domain.example/discord/callback`.
+2. Die vier `DISCORD_…`-Werte auf dem Server in die `.env` eintragen und mit `docker compose up -d` neu starten.
 
 Kennt die Datenbank Foyer und Kategorie noch nicht, legt der Bot beides neu an. Die Kennungen stehen in `discord_channels`.
 
