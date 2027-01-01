@@ -1,0 +1,32 @@
+{
+  "name": "flickmates",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w apps/web",
+    "build": "npm run build -w apps/web && npm run build -w apps/extension",
+    "build:extension": "npm run build -w apps/extension",
+    "build:extension:live": "cross-env WXT_APP_URL=https://telejam.tv WXT_OUT=chrome-mv3-live npm run build -w apps/extension",
+    "build:extension:firefox": "npm run build:firefox -w apps/extension",
+    "build:stores": "node scripts/stores.mjs",
+    "test": "vitest run",
+    "typecheck": "npm run typecheck -ws --if-present",
+    "test:e2e": "node scripts/e2e.mjs",
+    "test:firefox": "node scripts/e2e-firefox.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "playwright-core": "1.60",
+    "typescript": "5.9",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "AGPL-3.0-only",
+  "version": "1.0.0"
+}

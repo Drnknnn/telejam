@@ -1,0 +1,1 @@
+ALTER TABLE "channel_modes" ADD COLUMN "delay" integer DEFAULT 0 NOT NULL;

@@ -1,0 +1,1 @@
+ALTER TABLE "watch_sessions" ADD COLUMN "is_private" boolean DEFAULT false NOT NULL;

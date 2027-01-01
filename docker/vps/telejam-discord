@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Trägt die vier Angaben zu Discord ein und startet TeleJam damit neu. Liegt auf dem Server in /usr/local/sbin.
+# Sie kommen als NAME=Wert über die Eingabe herein, so stehen sie in keiner Prozessliste. Aufruf: siehe docs/DISCORD.md
+set -Eeuo pipefail
+umask 077
+cd /srv/telejam/app
+
+declare -A value
+while IFS='=' read -r name rest || [ -n "$name" ]; do
+  name="${name//[^A-Z_]/}" rest="${rest//[[:space:]]/}"
+  [[ "$name" =~ ^DISCORD_(CLIENT_ID|CLIENT_SECRET|BOT_TOKEN|GUILD_ID)$ ]] && value[$name]="$rest"
+done
+for name in DISCORD_CLIENT_ID DISCORD_CLIENT_SECRET DISCORD_BOT_TOKEN DISCORD_GUILD_ID; do
+  [[ "${value[$name]:-}" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "$name fehlt oder ist keine gültige Angabe. Nichts geändert."; exit 1; }
+done
+code="$(printf 'header = "Authorization: Bot %s"\n' "${value[DISCORD_BOT_TOKEN]}" |
+  curl -sS -m 15 -o /dev/null -w '%{http_code}' -K - "https://discord.com/api/v10/guilds/${value[DISCORD_GUILD_ID]}")"
+[ "$code" = 200 ] || { echo "Der Bot kommt nicht auf den Discord-Server (Antwort $code). Nichts geändert."; exit 1; }
+
+cp -p .env .env.vorher
+{
+  grep -vE '^DISCORD_' .env.vorher
+  for name in "${!value[@]}"; do printf '%s=%s\n' "$name" "${value[$name]}"; done
+} > .env
+if docker compose up -d --wait web; then
+  rm -f .env.vorher
+  echo "Fertig. Der Ton läuft jetzt über Discord."
+else
+  mv .env.vorher .env
+  docker compose up -d --wait web
+  echo "TeleJam startete damit nicht. Der alte Stand läuft wieder."
+  exit 1
+fi

@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Sicherheitslücke
+    url: https://github.com/Drnknnn/telejam/security/advisories/new
+    about: Bitte vertraulich melden, nicht als Issue.
+  - name: Inhalt oder Person auf telejam.tv melden
+    url: https://telejam.tv/melden
+    about: Geht auch ohne Konto.

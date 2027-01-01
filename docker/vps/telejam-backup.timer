@@ -1,0 +1,10 @@
+[Unit]
+Description=Tägliche Sicherung der TeleJam-Datenbank
+
+[Timer]
+OnCalendar=*-*-* 02:30
+Persistent=true
+RandomizedDelaySec=300
+
+[Install]
+WantedBy=timers.target

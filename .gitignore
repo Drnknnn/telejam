@@ -1,0 +1,19 @@
+node_modules/
+.next/
+.output/
+.wxt/
+.data/
+dist/
+.env
+.env.*
+!.env.example
+*.tsbuildinfo
+next-env.d.ts
+test-results/
+test-results
+.DS_Store
+
+# Nur für uns
+.ssh-ziel
+/store/pakete/
+/apps/web/public/plugin/

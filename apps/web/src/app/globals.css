@@ -1,0 +1,69 @@
+@import "tailwindcss";
+@import "@flickmates/shared/theme.css";
+@source "../../../../packages/shared/src";
+
+@theme inline {
+  --font-sans: var(--font-figtree), system-ui, sans-serif;
+  --font-display: var(--font-gabarito), system-ui, sans-serif;
+}
+
+@layer base {
+  html { color-scheme: dark; }
+  body { @apply bg-night font-sans text-text antialiased; }
+  h1, h2, h3 { text-wrap: balance; }
+  :focus-visible { outline: 2px solid var(--color-lilac); outline-offset: 2px; }
+  ::selection { background: var(--color-violet); color: white; }
+}
+
+@utility btn {
+  @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold whitespace-nowrap transition-colors disabled:cursor-default disabled:opacity-50;
+}
+@utility btn-primary { @apply bg-lilac font-bold text-plum hover:bg-lilac-light; }
+@utility btn-quiet { @apply bg-raised text-text hover:bg-line; }
+@utility field {
+  @apply w-full rounded-lg border border-line bg-ink px-3.5 py-2.5 text-text placeholder:text-muted focus:border-lilac focus:outline-none;
+}
+/* Auswahlliste als Text mit Pfeil, das Aussehen des Systems bleibt nur der Liste selbst. */
+@utility picker {
+  @apply cursor-pointer appearance-none bg-no-repeat;
+  padding-right: 2rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a3a1b5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-position: right 0.6rem center;
+  background-size: 1rem;
+}
+
+/* Pausenbilder im Dauerkino fahren ganz langsam heran. */
+@theme { --animate-drift: drift 24s linear both; }
+@keyframes drift { to { transform: scale(1.07); } }
+
+/* Kartenraster nach verfügbarer Breite. data-rows kürzt auf volle Reihen, damit nie eine halbe übrig bleibt. */
+@layer components {
+  .cards-box { container-type: inline-size; }
+  .cards { --cols: 1; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 2rem 1.25rem; }
+  .cards[data-rows="1"] > :nth-child(n + 4), .cards[data-rows="2"] > :nth-child(n + 5) { display: none; }
+  @container (min-width: 36rem) {
+    .cards { --cols: 2; }
+    .cards[data-rows="1"] > :nth-child(n + 3) { display: none; }
+  }
+  @container (min-width: 56rem) {
+    .cards { --cols: 3; }
+    .cards[data-rows="1"] > :nth-child(3), .cards[data-rows="2"] > :nth-child(-n + 6) { display: block; }
+  }
+  @container (min-width: 68rem) {
+    .cards { --cols: 4; }
+    .cards[data-rows="1"] > :nth-child(4), .cards[data-rows="2"] > :nth-child(-n + 8) { display: block; }
+  }
+  @container (min-width: 104rem) {
+    .cards { --cols: 5; }
+    .cards[data-rows="1"] > :nth-child(5), .cards[data-rows="2"] > :nth-child(-n + 10) { display: block; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* In der Kinoansicht scrollt die Seite dahinter nicht mit. */
+html:has([data-cinema]) {
+  overflow: hidden;
+}

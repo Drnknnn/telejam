@@ -1,0 +1,4 @@
+{
+  "extends": ["../../tsconfig.base.json", "./.wxt/tsconfig.json"],
+  "compilerOptions": { "jsx": "react-jsx", "types": ["node"], "lib": ["ES2024", "DOM", "DOM.Iterable"], "allowImportingTsExtensions": true }
+}

@@ -1,0 +1,20 @@
+/* TeleJam: Farben, Schrift und Bewegung der Marke */
+:root {
+  --tj-flieder: #8181f8;   /* Hauptfarbe, Schrift darauf in Pflaume */
+  --tj-pflaume: #150038;   /* dunkler Grund, Schrift auf Flieder und Weiß */
+  --tj-nacht: #0a0a0a;     /* Hintergrund in App und Film */
+  --tj-orchidee: #b07fdc;  /* Pause, Chatnamen */
+  --tj-live: #e8323c;      /* nur wenn jemand sendet */
+  --tj-violett: #5b54b5;   /* Zeichen auf weißem Grund */
+  --tj-laut: "Gabarito", sans-serif;  /* 800, nur Überschriften und Zahlen */
+  --tj-text: "Figtree", sans-serif;
+}
+/* Hüpfer bei jedem Zustandswechsel */
+@keyframes tj-huepfer {
+  0%, 100% { transform: none; }
+  22% { transform: translateY(5px) scale(1.14, 0.82); }
+  52% { transform: translateY(-17px) scale(0.95, 1.06); }
+  80% { transform: translateY(3px) scale(1.06, 0.94); }
+}
+.tj-huepfer { animation: tj-huepfer 0.55s both; }
+@media (prefers-reduced-motion: reduce) { .tj-huepfer { animation: none; } }

@@ -1,0 +1,84 @@
+# Lokal: docker compose up --build
+# Server: zusätzlich compose.server.yaml, siehe README.
+name: flickmates
+
+services:
+  # Nur einmal starten: Die Räume liegen im Arbeitsspeicher dieses Prozesses.
+  web:
+    build:
+      context: .
+      target: web
+      args:
+        # Für diese Adresse baut das Image die Plugins, die es unter /plugin zum Laden gibt.
+        PLUGIN_URL: http://localhost:3000
+    init: true
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      APP_URL: http://localhost:3000
+      AUTH_SECRET: ${AUTH_SECRET:?fehlt in .env, siehe .env.example}
+      DATABASE_URL: postgres://flickmates:${POSTGRES_PASSWORD:?fehlt in .env, siehe .env.example}@db:5432/flickmates
+      TMDB_API_KEY: ${TMDB_API_KEY:-}
+      # Ohne beide Schlüssel läuft der eingebaute Login.
+      NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${CLERK_PUBLISHABLE_KEY:-}
+      CLERK_SECRET_KEY: ${CLERK_SECRET_KEY:-}
+      NEXT_PUBLIC_CLERK_TELEMETRY_DISABLED: "1"
+      # Ton über Discord, siehe docs/DISCORD.md. Alle vier oder keine.
+      DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID:-}
+      DISCORD_CLIENT_SECRET: ${DISCORD_CLIENT_SECRET:-}
+      DISCORD_BOT_TOKEN: ${DISCORD_BOT_TOKEN:-}
+      DISCORD_GUILD_ID: ${DISCORD_GUILD_ID:-}
+      OPERATOR_NAME: ${OPERATOR_NAME:-}
+      OPERATOR_ADDRESS: ${OPERATOR_ADDRESS:-}
+      OPERATOR_EMAIL: ${OPERATOR_EMAIL:-}
+      OPERATOR_WEBSITE: ${OPERATOR_WEBSITE:-}
+      OPERATOR_HOSTER: ${OPERATOR_HOSTER:-}
+      ADMIN_USERS: ${ADMIN_USERS:-}
+      # Links auf der Seite: eigener Quelltext, Ko-fi und die Plugins in den Stores
+      SOURCE_URL: ${SOURCE_URL:-}
+      KOFI_URL: ${KOFI_URL:-}
+      CHROME_STORE_URL: ${CHROME_STORE_URL:-}
+      FIREFOX_STORE_URL: ${FIREFOX_STORE_URL:-}
+      # Räume mit kostenlosen YouTube-Filmen rund um die Uhr, 0 schaltet sie ab
+      DAUERKINO: ${DAUERKINO:-1}
+      TURN_URL: ${TURN_URL:-}
+      TURN_USERNAME: ${TURN_USERNAME:-}
+      TURN_CREDENTIAL: ${TURN_CREDENTIAL:-}
+      # Demo-Player und Testdaten, auf dem Server abgeschaltet
+      DEMO_PLAYER: "1"
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: flickmates
+      POSTGRES_DB: flickmates
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?fehlt in .env, siehe .env.example}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      # Über TCP, denn während der Einrichtung antwortet Postgres schon auf dem lokalen Socket.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "flickmates", "-d", "flickmates"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+      start_interval: 1s
+
+  # Läuft nur auf Zuruf: docker compose run --rm --build plugin
+  plugin:
+    profiles: [plugin]
+    build:
+      context: .
+      target: plugin
+    environment:
+      WXT_APP_URL: http://localhost:3000
+    volumes:
+      - ./apps/extension:/out
+
+volumes:
+  db-data:

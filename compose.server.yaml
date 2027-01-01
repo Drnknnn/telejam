@@ -1,0 +1,42 @@
+# Ergänzt compose.yaml für den Server: HTTPS über Caddy, web ist nur noch darüber erreichbar.
+services:
+  web:
+    build:
+      args:
+        PLUGIN_URL: https://${DOMAIN:?fehlt in .env, siehe .env.example}
+    ports: !reset []
+    environment:
+      APP_URL: https://${DOMAIN:?fehlt in .env, siehe .env.example}
+      DEMO_PLAYER: ""
+      # Ohne Impressum und jemanden für Meldungen soll der Server nicht online gehen.
+      OPERATOR_NAME: ${OPERATOR_NAME:?fehlt in .env, siehe .env.example}
+      OPERATOR_ADDRESS: ${OPERATOR_ADDRESS:?fehlt in .env, siehe .env.example}
+      OPERATOR_EMAIL: ${OPERATOR_EMAIL:?fehlt in .env, siehe .env.example}
+      OPERATOR_HOSTER: ${OPERATOR_HOSTER:?fehlt in .env, siehe .env.example}
+      ADMIN_USERS: ${ADMIN_USERS:?fehlt in .env, siehe .env.example}
+
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      web:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?fehlt in .env, siehe .env.example}
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      # Enthält die Zertifikate. Ohne dieses Volume holt Caddy sie bei jedem Neustart neu.
+      - caddy-data:/data
+      - caddy-config:/config
+
+  plugin:
+    environment:
+      WXT_APP_URL: https://${DOMAIN:?fehlt in .env, siehe .env.example}
+
+volumes:
+  caddy-data:
+  caddy-config:

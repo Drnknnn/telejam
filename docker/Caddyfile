@@ -1,0 +1,7 @@
+# Zertifikate holt und erneuert Caddy selbst, /ws leitet es ohne weitere Angaben mit durch.
+{$DOMAIN} {
+	reverse_proxy web:3000 {
+		# Beim Neuladen dieser Datei laufende Filmabende nicht sofort trennen.
+		stream_close_delay 5m
+	}
+}

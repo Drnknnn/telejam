@@ -1,0 +1,50 @@
+name: Prüfen
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+  bauen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+        env:
+          AUTH_SECRET: platzhalter-nur-fuer-den-build-schritt
+      - run: npm run build:extension:firefox
+      - name: Testabend mit Demo-Player
+        run: npx playwright-core install --with-deps chromium && xvfb-run -a npm run test:e2e -- demo
+        env:
+          AUTH_SECRET: nur-fuer-den-test-0000000000000000000
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: bilder
+          path: test-results

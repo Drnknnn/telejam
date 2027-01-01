@@ -1,0 +1,15 @@
+.git
+.claude
+**/node_modules
+**/.next
+**/.output
+**/.wxt
+**/.data
+**/dist
+**/.env
+**/.env.*
+**/*.tsbuildinfo
+**/.DS_Store
+test-results
+docs
+tests

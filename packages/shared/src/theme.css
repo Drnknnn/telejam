@@ -1,0 +1,50 @@
+/* Farben, Schrift und Bewegung von TeleJam. Regeln: marke/README.md */
+@theme {
+  --color-ink: #0a0a0a;
+  --color-night: #121212;
+  --color-panel: #1c1c1c;
+  --color-raised: #27262e;
+  --color-line: #302e3b;
+  --color-plum: #150038;
+  --color-violet-deep: #382a77;
+  --color-violet: #5b54b5;
+  --color-iris: #7977e9;
+  --color-lilac: #8181f8;
+  --color-lilac-light: #a3a3ff;
+  --color-orchid: #b07fdc;
+  --color-blue: #3b55db;
+  --color-live: #e8323c;
+  --color-text: #e4e4ec;
+  --color-muted: #a3a1b5;
+  --animate-float: float-up 2.6s ease-out forwards;
+}
+
+@keyframes float-up {
+  0% { transform: translateY(0) scale(0.6); opacity: 0; }
+  12% { transform: translateY(-20px) scale(1.15); opacity: 1; }
+  100% { transform: translateY(-260px) scale(1); opacity: 0; }
+}
+
+/* Bei jedem Wechsel hüpft das Zeichen auf dem j einmal. */
+@keyframes sign-hop {
+  0%, 100% { transform: none; }
+  22% { transform: translateY(6%) scale(1.14, 0.82); }
+  52% { transform: translateY(-21%) scale(0.95, 1.06); }
+  80% { transform: translateY(4%) scale(1.06, 0.94); }
+}
+@utility sign-hop {
+  animation: sign-hop 0.55s both;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+@utility display { @apply font-display leading-none font-extrabold tracking-tight; }
+
+/* Auswahl: Lila gehört den Aktionen, Gewähltes wird hell. */
+@utility segment {
+  @apply inline-flex max-w-full gap-1 overflow-x-auto rounded-xl bg-panel p-1;
+  scrollbar-width: none;
+}
+@utility choice {
+  @apply relative shrink-0 cursor-pointer rounded-lg px-3.5 py-1.5 text-sm font-semibold whitespace-nowrap text-muted transition-colors hover:text-text has-focus-visible:outline-2 has-focus-visible:outline-lilac has-disabled:cursor-default has-disabled:opacity-40;
+  &[aria-current], &:has(:checked) { @apply bg-text text-ink; }
+}

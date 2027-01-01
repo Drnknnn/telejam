@@ -1,0 +1,1 @@
+ALTER TABLE "watch_sessions" ADD COLUMN "guests" text[] DEFAULT '{}' NOT NULL;

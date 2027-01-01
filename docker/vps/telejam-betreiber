@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Fragt die Angaben für Impressum, Datenschutz und Ko-fi ab und startet TeleJam damit neu. Liegt auf dem Server in /usr/local/sbin.
+# Leere Eingabe = bisheriger Wert bleibt. Ein einzelnes "-" löscht eine freiwillige Angabe.
+set -Eeuo pipefail
+umask 077
+cd /srv/telejam/app
+
+alt() { sed -nE "s/^$1='?([^']*)'?$/\1/p" .env | tail -1; }
+declare -A neu
+frage() { # Variable, Text, Muster, Pflicht
+  local wert bisher; bisher="$(alt "$1")"
+  while :; do
+    read -rp "$2${bisher:+ [$bisher]}: " wert
+    wert="${wert:-$bisher}"
+    [ "$wert" = "-" ] && [ "$4" = nein ] && wert=""
+    if [ -z "$wert" ] && [ "$4" = nein ]; then break; fi
+    if [[ "$wert" =~ $3 ]] && [[ "$wert" != *[\'\"\$\\\`]* ]]; then break; fi
+    echo "  Das passt nicht. Anführungszeichen, \$ und \\ gehen hier nicht."
+  done
+  neu[$1]="$wert"
+}
+echo "Diese Angaben stehen danach öffentlich auf der Seite."
+frage OPERATOR_NAME "Vor- und Nachname" '^.+ .+$' ja
+frage OPERATOR_ADDRESS "Anschrift mit Komma getrennt (Straße 1, 12345 Ort, Deutschland)" '^.+,.+$' ja
+frage OPERATOR_EMAIL "E-Mail-Adresse" '^[^@[:space:]]+@[^@[:space:]]+\.[a-zA-Z]{2,}$' ja
+frage OPERATOR_HOSTER "Anbieter des Servers, mit Ort und Land (steht auf deiner Rechnung)" '^.+$' ja
+frage KOFI_URL "Ko-fi-Adresse (https://ko-fi.com/…), leer wenn noch keine" '^https://(www\.)?ko-fi\.com/[A-Za-z0-9_-]+$' nein
+echo
+for name in OPERATOR_NAME OPERATOR_ADDRESS OPERATOR_EMAIL OPERATOR_HOSTER KOFI_URL; do printf '  %-17s %s\n' "$name" "${neu[$name]:-–}"; done
+read -rp "So eintragen? (j/n) " ok
+[[ "$ok" =~ ^[jJ] ]] || { echo "Nichts geändert."; exit 1; }
+
+cp -p .env .env.vorher
+{
+  grep -vE '^(OPERATOR_(NAME|ADDRESS|EMAIL|HOSTER)|KOFI_URL)=' .env.vorher
+  for name in "${!neu[@]}"; do printf "%s='%s'\n" "$name" "${neu[$name]}"; done
+} > .env
+if docker compose up -d --wait web; then
+  rm -f .env.vorher
+  echo "Fertig. Sieh dir /impressum und /datenschutz an."
+else
+  mv .env.vorher .env
+  docker compose up -d --wait web
+  echo "TeleJam startete damit nicht. Der alte Stand läuft wieder."
+  exit 1
+fi

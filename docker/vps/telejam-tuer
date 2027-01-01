@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Öffnet TeleJam für alle oder stellt den Zugangsschutz wieder davor: telejam-tuer auf | zu | status
+# Liegt auf dem Server in /usr/local/sbin. Den Schutz selbst beschreibt docker/vps/Caddyfile.
+set -Eeuo pipefail
+tuer=/etc/caddy/telejam-tuer.conf
+zu=/etc/caddy/telejam-tuer.zu
+cd /srv/telejam/app
+
+wert() { sed -nE "s/^$1='?([^']*)'?$/\1/p" .env | tail -1; }
+stand() { if cmp -s "$tuer" "$zu"; then echo "zu"; else echo "auf"; fi; }
+laden() {
+  caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile > /dev/null 2>&1 || return 1
+  systemctl reload caddy
+}
+
+case "${1:-status}" in
+  status) echo "TeleJam ist $(stand)." ;;
+  zu)
+    cp -p "$zu" "$tuer"
+    laden
+    echo "TeleJam ist zu. Wer schon zuschaut, bleibt im Jam."
+    ;;
+  auf)
+    fehlt=()
+    for name in OPERATOR_NAME OPERATOR_ADDRESS OPERATOR_EMAIL OPERATOR_HOSTER; do
+      [ -n "$(wert $name)" ] || { fehlt+=("Impressum und Datenschutz: telejam-betreiber"); break; }
+    done
+    [[ "$(wert CLERK_PUBLISHABLE_KEY)" == pk_live_* ]] || fehlt+=("Clerk im Echtbetrieb: telejam-clerk")
+    admins="$(docker compose exec -T db psql -U flickmates -d flickmates -Atc "select count(*) from \"user\" where role = 'admin' and id not like 'demo-%'" < /dev/null)"
+    [ "$admins" -gt 0 ] || fehlt+=("Ein Admin: Registriere dich zuerst selbst")
+    if [ "${#fehlt[@]}" -gt 0 ]; then
+      echo "Vorher fehlt noch:"
+      printf '  - %s\n' "${fehlt[@]}"
+      exit 1
+    fi
+    read -rp "Danach kann jeder TeleJam öffnen und sich registrieren. Zum Öffnen START eingeben: " ok
+    [ "$ok" = START ] || { echo "Nichts geändert."; exit 1; }
+    echo "# Offen für alle seit $(date -u +%FT%TZ)" > "$tuer"
+    if laden; then
+      echo "TeleJam ist offen. Wieder schließen: telejam-tuer zu"
+    else
+      cp -p "$zu" "$tuer"
+      echo "Caddy nimmt das nicht an. Der Schutz bleibt."
+      exit 1
+    fi
+    ;;
+  *) echo "Aufruf: telejam-tuer auf | zu | status"; exit 1 ;;
+esac

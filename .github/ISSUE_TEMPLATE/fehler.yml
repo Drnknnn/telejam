@@ -1,0 +1,30 @@
+name: Fehler melden
+description: Etwas funktioniert nicht, wie es soll.
+labels: [bug]
+body:
+  - type: textarea
+    id: was
+    attributes:
+      label: Was ist passiert?
+      description: Was hast du gemacht, was hast du erwartet, was kam stattdessen?
+    validations:
+      required: true
+  - type: dropdown
+    id: dienst
+    attributes:
+      label: Wo lief der Film?
+      options: [Netflix, Prime Video, YouTube, Dauerkino, Ohne Film]
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser und Betriebssystem
+      placeholder: Firefox 152, Windows 11
+    validations:
+      required: true
+  - type: textarea
+    id: status
+    attributes:
+      label: Statustext aus der Sidebar
+      description: Steht oben in der Leiste neben dem Film, zum Beispiel „Synchron“. Achte bei Bildern auf private Daten.

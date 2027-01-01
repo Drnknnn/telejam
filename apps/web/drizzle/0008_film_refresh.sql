@@ -1,0 +1,1 @@
+ALTER TABLE "films" ADD COLUMN "refreshed_at" timestamp with time zone;

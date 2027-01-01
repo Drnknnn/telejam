@@ -1,0 +1,20 @@
+@import "tailwindcss";
+@import "@fontsource-variable/figtree";
+@import "@fontsource-variable/gabarito";
+@import "@flickmates/shared/theme.css";
+@source "../../../packages/shared/src";
+@source "../entrypoints";
+
+@theme {
+  --font-sans: "Figtree Variable", system-ui, sans-serif;
+  --font-display: "Gabarito Variable", system-ui, sans-serif;
+}
+
+@layer base {
+  html { color-scheme: dark; }
+  body { @apply bg-night text-text antialiased; }
+  :focus-visible { outline: 2px solid var(--color-lilac); outline-offset: 2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

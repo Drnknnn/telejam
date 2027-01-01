@@ -1,0 +1,27 @@
+{
+  "name": "@flickmates/shared",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./schema": "./src/schema.ts",
+    "./react": "./src/react/index.tsx",
+    "./theme.css": "./src/theme.css"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "peerDependencies": {
+    "lucide-react": "*",
+    "react": "*"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "lucide-react": "^1.97.0",
+    "react": "^19.3.1"
+  }
+}
