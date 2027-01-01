@@ -43,7 +43,7 @@ jobs:
         run: npx playwright-core install --with-deps chromium && xvfb-run -a npm run test:e2e -- demo
         env:
           AUTH_SECRET: nur-fuer-den-test-0000000000000000000
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: bilder
