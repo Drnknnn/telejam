@@ -1,5 +1,5 @@
 # Lokal: docker compose up --build
-# Server: zusätzlich compose.server.yaml, siehe README.
+# Server: zusätzlich compose.server.yaml, siehe docs/SELBST-BETREIBEN.md.
 name: flickmates
 
 services:

@@ -8,18 +8,7 @@ Schön, dass du helfen willst. Fehlerberichte, Ideen, Code und Übersetzungen si
 
 ## Code
 
-Du brauchst Node.js 22 oder neuer, sonst nichts. Ohne Schlüssel laufen der eingebaute Login, eine Datenbank im Ordner `.data` und ein Demo-Player.
-
-```sh
-git clone https://github.com/Drnknnn/telejam.git
-cd telejam
-npm install
-cp apps/web/.env.example apps/web/.env.local
-echo "AUTH_SECRET=$(openssl rand -base64 32)" >> apps/web/.env.local
-npm run dev
-```
-
-Unter http://localhost:3000/testdaten füllst du die Seite mit erfundenen Hosts und Jams. Wie du das Plugin baust und zu zweit testest, steht in der [README](README.md).
+Wie du TeleJam startest, steht in der [README](README.md#ausprobieren). Aufbau, Plugin und Tests erklärt [Entwickeln](docs/ENTWICKELN.md). Konten bei Clerk, Discord oder Netflix brauchst du dafür nicht.
 
 1. Sprich größere Änderungen vorher in einem Issue ab. Kleine Korrekturen kannst du direkt schicken.
 2. Arbeite in einem eigenen Branch und halte einen Pull Request bei einem Thema.
