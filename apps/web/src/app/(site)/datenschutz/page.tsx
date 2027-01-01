@@ -30,17 +30,28 @@ export default async function Page() {
 
       <h2>Anmeldung und Server</h2>
       {clerk ? (
-        <p>
-          Registrierung und Anmeldung übernimmt in unserem Auftrag Clerk, Inc. aus den USA. Clerk speichert E-Mail-Adresse,
-          Nutzername und Passwort (als Hash) und bei jeder Anmeldung IP-Adresse und Angaben zu Browser und Gerät, um Missbrauch zu
-          erkennen (Art. 6 Abs. 1 b und f DSGVO). Clerk ist nach dem EU-US-Datenschutzrahmen zertifiziert. Damit du angemeldet
-          bleibst, lädt dein Browser auf unseren Seiten auch Programmteile von Clerk. Löschst du dein Konto, löschen wir es auch
-          dort. Mehr steht in der{" "}
-          <a href="https://clerk.com/legal/privacy" target="_blank" rel="noreferrer">
-            Datenschutzerklärung von Clerk
-          </a>
-          .
-        </p>
+        <>
+          <p>
+            Registrierung und Anmeldung übernimmt in unserem Auftrag Clerk, Inc. aus den USA. Clerk speichert E-Mail-Adresse,
+            Nutzername und Passwort (als Hash) und bei jeder Anmeldung IP-Adresse und Angaben zu Browser und Gerät, um Missbrauch zu
+            erkennen (Art. 6 Abs. 1 b und f DSGVO). Clerk ist nach dem EU-US-Datenschutzrahmen zertifiziert. Damit du angemeldet
+            bleibst, lädt dein Browser auf unseren Seiten auch Programmteile von Clerk. Löschst du dein Konto, löschen wir es auch
+            dort. Mehr steht in der{" "}
+            <a href="https://clerk.com/legal/privacy" target="_blank" rel="noreferrer">
+              Datenschutzerklärung von Clerk
+            </a>
+            .
+          </p>
+          <p>
+            Meldest du dich mit Google an, bekommt Clerk von Google deinen Namen, deine E-Mail-Adresse und dein Profilbild. Google
+            erfährt dabei, dass du TeleJam nutzt. Dein Google-Passwort sehen weder wir noch Clerk. Du kannst dich genauso gut mit
+            E-Mail und Passwort anmelden. Mehr steht in der{" "}
+            <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">
+              Datenschutzerklärung von Google
+            </a>
+            .
+          </p>
+        </>
       ) : (
         <p>
           Bei jeder Anmeldung speichern wir IP-Adresse und Browserkennung, um Missbrauch zu erkennen (Art. 6 Abs. 1 f DSGVO). Eine
