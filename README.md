@@ -13,7 +13,7 @@ TeleJam ist Twitch für Filmabende. Ein Host startet einen Film, und bei allen a
 - **Chat und Reaktionen** direkt neben dem Film, auch im Vollbild.
 - **Der Host ist zu hören.** Seine Stimme läuft über Discord, bis zu vier Gäste können mitreden.
 - **Netflix und Prime Video** mit dem eigenen Abo. TeleJam steuert nur den Player und überträgt keine Filme.
-- **Dauerkino:** Räume, in denen rund um die Uhr kostenlose YouTube-Filme laufen.
+- **Channels:** Räume, in denen rund um die Uhr kostenlose YouTube-Filme laufen.
 
 [telejam.tv](https://telejam.tv) ist noch in der geschlossenen Beta.
 

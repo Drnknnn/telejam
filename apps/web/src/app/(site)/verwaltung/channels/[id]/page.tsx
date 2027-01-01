@@ -17,12 +17,12 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
         <h2 className="display text-4xl">{title}</h2>
         <div className="flex gap-2">
-          <Link href="/verwaltung/dauerkino" className="btn btn-quiet">
-            <ChevronLeft aria-hidden className="size-4" /> Alle Räume
+          <Link href="/verwaltung/channels" className="btn btn-quiet">
+            <ChevronLeft aria-hidden className="size-4" /> Alle Channels
           </Link>
           {active && (
             <Link href={`/s/${id}`} className="btn btn-quiet">
-              Zum Raum
+              Zum Channel
             </Link>
           )}
         </div>

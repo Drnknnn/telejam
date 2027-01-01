@@ -81,7 +81,7 @@ const cinemaInput = z.object({
         film: z.object({ tmdbId: entryId.nullable(), filmId: entryId.nullable() }),
       }),
     )
-    .max(300, "Höchstens 300 Filme je Raum."),
+    .max(300, "Höchstens 300 Filme je Channel."),
   resumeAt: z.number().int().min(0).max(299).nullable(),
   known: z.array(entryId),
 });
@@ -112,14 +112,14 @@ export async function createCinemaAction(_previous: unknown, form: FormData): Pr
   if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? CHECK);
   const room = await createCinema(me, parsed.data.title, parsed.data.picture);
   if ("error" in room) return fail(room.error);
-  redirect(`/verwaltung/dauerkino/${room.id}`);
+  redirect(`/verwaltung/channels/${room.id}`);
 }
 
 export async function deleteCinemaAction(id: string): Promise<Result> {
   const problem = await deleteCinema(await requireAdmin(), id);
   if (problem) return fail(problem);
   done(null);
-  redirect("/verwaltung/dauerkino");
+  redirect("/verwaltung/channels");
 }
 
 export async function moveCinemaAction(id: string, step: -1 | 1) {

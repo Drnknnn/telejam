@@ -104,7 +104,7 @@ async function filmFor({ tmdbId, title, year, seconds, genres }: ChannelFilm): P
 
 const look = (icon: CinemaIcon) => ({ color: CINEMA_ICONS[icon].color, image: iconPath(icon) });
 const texts = (title: string, description: string) => ({ name: title, displayUsername: title, bio: description });
-const account = (id: string, title: string, icon: CinemaIcon) => ({ id, username: id.replace("-", "."), ...texts(title, CINEMA_TEXT), ...look(icon) });
+const account = (id: string, title: string, icon: CinemaIcon) => ({ id, username: id.replace(/^[^-]+-/, "channel."), ...texts(title, CINEMA_TEXT), ...look(icon) });
 
 type Tx = Parameters<Parameters<ReturnType<typeof getDb>["transaction"]>[0]>[0];
 /** Zeichen oder eigenes Bild. Die Farbe bleibt beim eigenen Bild, sie scheint nur durch, wo es durchsichtig ist. */
@@ -114,7 +114,7 @@ async function setPicture(tx: Tx, id: string, picture: string) {
   await tx.update(user).set(look(picture)).where(eq(user.id, id));
 }
 
-/** Füllt das Dauerkino beim allerersten Start. Danach gehört das Programm den Admins. */
+/** Füllt die Channels (im Code: Dauerkino) beim allerersten Start. Danach gehört das Programm den Admins. */
 export async function seedCinemas(programme: Partial<Record<CinemaIcon, ChannelFilm[]>> = DAUERKINO_FILMS) {
   const db = getDb();
   if ((await db.select({ id: cinemas.id }).from(cinemas).limit(1)).length) return;
@@ -159,15 +159,15 @@ export interface CinemaInput {
 }
 
 const TOGETHER = 10;
-const ADMINS_ONLY = "Das Dauerkino verwalten nur Admins.";
+const ADMINS_ONLY = "Channels verwalten nur Admins.";
 
 /** Speichert einen Raum samt Programm. Was gerade läuft, spielt immer zu Ende. */
 export async function saveCinema(by: Account, id: string, input: CinemaInput): Promise<string | null> {
   if (!isAdmin(by)) return ADMINS_ONLY;
-  if (input.active && !input.films.length) return "Ein geöffneter Raum braucht mindestens einen Film.";
+  if (input.active && !input.films.length) return "Ein geöffneter Channel braucht mindestens einen Film.";
   const db = getDb();
   const [room] = await loadCinemas([id]);
-  if (!room) return "Diesen Raum gibt es nicht mehr.";
+  if (!room) return "Diesen Channel gibt es nicht mehr.";
   if (room.films.map((f) => f.id).join() !== input.known.join()) return "Das Programm wurde inzwischen woanders geändert. Lade die Seite neu.";
 
   const filmIds: number[] = [];
@@ -176,7 +176,7 @@ export async function saveCinema(by: Account, id: string, input: CinemaInput): P
     const found = await Promise.all(
       input.films.slice(i, i + TOGETHER).map(async (entry) => {
         const old = room.films.find((f) => f.id === entry.id);
-        if (entry.id !== null && old?.video !== entry.video) return "Dieses Programm passt nicht zum Raum. Lade die Seite neu.";
+        if (entry.id !== null && old?.video !== entry.video) return "Dieses Programm passt nicht zum Channel. Lade die Seite neu.";
         if (old && entry.film.filmId === old.filmId) return old.filmId;
         const film = await ensureFilm(entry.film).catch(() => null);
         return film?.id ?? `Zu einem Film fehlen gerade die Angaben (Platz ${input.films.indexOf(entry) + 1}). Versuch es noch einmal oder ordne ihn neu zu.`;
@@ -235,7 +235,7 @@ export async function deleteCinema(by: Account, id: string): Promise<string | nu
   const room = all.find((c) => c.id === id);
   if (!room) return null;
   // Ohne jeden Raum würde der nächste Start das Anfangsprogramm wieder anlegen.
-  if (all.length === 1) return "Der letzte Raum lässt sich nur schließen, nicht löschen.";
+  if (all.length === 1) return "Der letzte Channel lässt sich nur schließen, nicht löschen.";
   await getHub()?.remove(id);
   await db.delete(user).where(eq(user.id, id));
   await logStaff(by.id, "cinema", `${room.title}: gelöscht`);

@@ -80,7 +80,7 @@ export default async function Page() {
       <p>
         Wir speichern Jams (gemeinsame Filmabende), die du planst oder denen du zusagst, wem du folgst und deine Chatnachrichten. Andere Teilnehmer
         sehen deine Nachrichten, deinen Namen und dein Bild. Jams, Nachrichten und Zusagen bleiben, bis du sie löschst, der Host
-        seinen Jam oder sein Konto entfernt oder du dein Konto löschst (Art. 6 Abs. 1 b DSGVO). Im Dauerkino löschen wir
+        seinen Jam oder sein Konto entfernt oder du dein Konto löschst (Art. 6 Abs. 1 b DSGVO). In den Channels löschen wir
         Nachrichten, die älter als ein Tag sind, beim nächsten Filmwechsel.
       </p>
       <p>

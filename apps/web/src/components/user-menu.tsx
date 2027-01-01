@@ -1,7 +1,7 @@
 "use client";
 
 import { Avatar } from "@flickmates/shared/react";
-import { HeartHandshake, Puzzle, Settings, Shield, ShieldCheck, User } from "lucide-react";
+import { CircleHelp, HeartHandshake, Puzzle, Settings, Shield, ShieldCheck, User } from "lucide-react";
 import Link from "next/link";
 import { Dropdown } from "./dropdown";
 import { ClerkSignOut, SignOut } from "./sign-out";
@@ -22,6 +22,9 @@ export function UserMenu({ user, staff, clerk }: Props) {
       </Link>
       <Link href="/einstellungen" className={item}>
         <Settings className="size-4 text-muted" /> Einstellungen
+      </Link>
+      <Link href="/hilfe" className={item}>
+        <CircleHelp className="size-4 text-muted" /> So geht’s
       </Link>
       <Link href="/plugin" className={item}>
         <Puzzle className="size-4 text-muted" /> Plugin

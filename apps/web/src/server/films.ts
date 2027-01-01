@@ -273,6 +273,60 @@ export async function loadCatalogue(): Promise<Film[]> {
   return db.select().from(films).where(inArray(films.tmdbId, [...found.keys()]));
 }
 
+const SUGGESTIONS = 10;
+const FRESH = 6 * 60 * 60_000;
+/** Antwortet TMDB nicht, bleibt es so lange beim alten Stand. */
+const RETRY = 5 * 60_000;
+const suggestions = new Map<string, { hits: FilmHit[]; until: number }>();
+
+const asHit = (f: Film): FilmHit => ({ key: `f${f.id}`, tmdbId: f.tmdbId, filmId: f.id, title: f.title, year: f.year, poster: f.poster, offers: null });
+
+/** Beliebte Filme, die im Land im Abo laufen, als Anstoß für den nächsten Jam. Ohne Schlüssel Filme aus der Datenbank. */
+export async function suggestedFilms(country: string): Promise<FilmHit[]> {
+  const known = suggestions.get(country);
+  if (known && known.until > Date.now()) return known.hits;
+  if (!hasTmdb()) return (await getDb().select().from(films).where(isNotNull(films.tmdbId)).orderBy(films.id).limit(SUGGESTIONS)).map(asHit);
+  try {
+    const { results } = await tmdb<{ results: { id: number; title: string; release_date?: string; poster_path: string | null }[] }>(
+      "/discover/movie",
+      {
+        watch_region: country,
+        with_watch_providers: `${TMDB_PROVIDER.netflix}|${TMDB_PROVIDER.prime}`,
+        with_watch_monetization_types: "flatrate",
+        sort_by: "popularity.desc",
+        "vote_count.gte": "500",
+        include_adult: "false",
+      },
+      2500,
+    );
+    const hits = results
+      .filter((m) => m.poster_path)
+      .slice(0, SUGGESTIONS)
+      .map((m) => ({
+        key: `t${m.id}`,
+        tmdbId: m.id,
+        filmId: null,
+        title: m.title,
+        year: Number(m.release_date?.slice(0, 4)) || null,
+        poster: `${IMAGE}/w342${m.poster_path}`,
+        offers: null,
+      }));
+    suggestions.set(country, { hits, until: Date.now() + FRESH });
+    return hits;
+  } catch (error) {
+    console.warn(`Filmvorschläge: ${(error as Error).message}`);
+    const hits = known?.hits ?? [];
+    suggestions.set(country, { hits, until: Date.now() + RETRY });
+    return hits;
+  }
+}
+
+/** Ein Film aus einem Link wie /planen?film=27205 */
+export async function filmByTmdbId(tmdbId: number, country: string): Promise<FilmHit | null> {
+  const film = await ensureFilm({ tmdbId }).catch(() => null);
+  return film && { ...asHit(film), offers: (await offersIn(country, [tmdbId])).get(tmdbId) ?? null };
+}
+
 /** Links für viele Filme in einer einzigen Wikidata-Abfrage. */
 export async function loadLinks(list: Film[]) {
   const byTmdb = new Map(list.flatMap((f) => (f.tmdbId ? [[String(f.tmdbId), f.id] as const] : [])));

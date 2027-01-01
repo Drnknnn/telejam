@@ -96,7 +96,7 @@ export async function Rail({ followed }: { followed: Host[] }) {
     <RailFrame startsSmall={small}>
       <Section title="Du folgst" href="/stoebern?gefolgt=1&wann=alle" entries={mine} />
       <Section title="Beliebte Hosts" entries={popular.slice(0, ENOUGH)} />
-      <Section title="Dauerkino" entries={cinema} />
+      <Section title="Channels" entries={cinema} />
     </RailFrame>
   );
 }

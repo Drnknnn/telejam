@@ -30,12 +30,14 @@ const PLACEHOLDER: Record<Provider, string> = {
 interface Props {
   demo: boolean;
   initialCountry: string;
+  /** Von der Startseite mitgebrachter Film */
+  initialFilm: FilmHit | null;
   countries: CountryOption[];
   /** Stichworte zur Auswahl */
   choices: readonly string[];
 }
 
-export function CreateForm({ demo, initialCountry, countries, choices }: Props) {
+export function CreateForm({ demo, initialCountry, initialFilm, countries, choices }: Props) {
   const router = useRouter();
   const providers: Provider[] = demo ? ["netflix", "prime", "youtube", "demo"] : ["netflix", "prime", "youtube"];
   const [country, setCountry] = useState(initialCountry);
@@ -167,6 +169,13 @@ export function CreateForm({ demo, initialCountry, countries, choices }: Props) 
     if (only && !more.length) choose(hit, only);
     else setAsking(hit);
   }
+
+  useEffect(() => {
+    if (!initialFilm) return;
+    if (availableOn(initialFilm.offers, active).length) pick(initialFilm);
+    // Läuft er nirgends, zeigt die Suche ihn gesperrt und daneben ähnliche Titel.
+    else setQuery(initialFilm.title);
+  }, []);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();

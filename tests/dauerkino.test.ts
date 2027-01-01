@@ -316,12 +316,12 @@ describe("Verwaltung", () => {
 
   it("legt Räume an, ordnet und löscht sie", async () => {
     await kino()();
-    const made = (await createCinema(admin, "Dauerkino Horror", "horror")) as { id: string };
+    const made = (await createCinema(admin, "TeleJam Horror", "horror")) as { id: string };
     expect((await loadCinemas()).at(-1)!.cinema).toMatchObject({ id: made.id, active: false, position: 4 });
     await moveCinema(admin, made.id, -1);
     expect((await loadCinemas()).map((r) => r.cinema.id).indexOf(made.id)).toBe(3);
     for (const { cinema } of (await loadCinemas()).slice(1)) expect(await deleteCinema(admin, cinema.id)).toBeNull();
-    expect(await deleteCinema(admin, ROOM)).toMatch(/letzte Raum/);
+    expect(await deleteCinema(admin, ROOM)).toMatch(/letzte Channel/);
     expect(await getDb().select().from(cinemas)).toHaveLength(1);
   });
 });

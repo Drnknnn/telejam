@@ -1,7 +1,7 @@
 "use server";
 
 import { parseFilmLink, type Provider } from "@flickmates/shared";
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -132,6 +132,15 @@ export async function toggleJoinAction(sessionId: string) {
   if (!removed.length) await db.insert(reminders).values({ userId: me.id, sessionId }).onConflictDoNothing();
   // Die Zusage steht auch auf der Startseite.
   revalidatePath("/", "layout");
+}
+
+/** Das Willkommens-Popup kommt nur einmal, auf jedem Gerät. */
+export async function welcomedAction() {
+  const me = await requireUser();
+  await getDb()
+    .update(user)
+    .set({ welcomedAt: new Date() })
+    .where(and(eq(user.id, me.id), isNull(user.welcomedAt)));
 }
 
 export async function cancelSessionAction(sessionId: string) {

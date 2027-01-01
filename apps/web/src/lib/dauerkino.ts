@@ -1,3 +1,4 @@
+/** Auf der Seite heißen die Räume „Channels“. Im Code und in den Kennungen bleibt es beim ersten Namen. */
 const PREFIX = "dauerkino-";
 
 /** Gilt für Konto und Jam. Echte Kennungen sind zufällig und beginnen nie so. */

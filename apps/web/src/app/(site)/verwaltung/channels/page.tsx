@@ -14,9 +14,9 @@ export default async function Page() {
   const plans = await cinemaPlans(rooms.map((r) => r.cinema.id), 1);
   return (
     <div className="max-w-3xl space-y-12">
-      {!dauerkinoEnabled() && <p className="rounded-xl bg-panel p-4 text-[#f5d565]">Das Dauerkino ist auf diesem Server ausgeschaltet (DAUERKINO=0).</p>}
+      {!dauerkinoEnabled() && <p className="rounded-xl bg-panel p-4 text-[#f5d565]">Die Channels sind auf diesem Server ausgeschaltet (DAUERKINO=0).</p>}
       <section>
-        <h2 className="display text-3xl">Räume</h2>
+        <h2 className="display text-3xl">Channels</h2>
         <p className="mt-2 mb-5 text-muted">In dieser Reihenfolge stehen sie auch auf der Startseite. Filme beginnen immer zur vollen Stunde.</p>
         <ul className="divide-y divide-line border-y border-line">
           {rooms.map(({ cinema, session, films, image }, i) => {
@@ -37,7 +37,7 @@ export default async function Page() {
                     </form>
                   ))}
                 </div>
-                <Link href={`/verwaltung/dauerkino/${cinema.id}`} className="flex min-w-0 flex-1 items-center gap-4 hover:text-lilac">
+                <Link href={`/verwaltung/channels/${cinema.id}`} className="flex min-w-0 flex-1 items-center gap-4 hover:text-lilac">
                   <Avatar name={cinema.title} color="#27262e" image={image} size={44} />
                   <span className="min-w-0 flex-1">
                     <strong className="block truncate">{cinema.title}</strong>
@@ -66,7 +66,7 @@ export default async function Page() {
         </ul>
       </section>
       <section>
-        <h2 className="display text-3xl">Neuer Raum</h2>
+        <h2 className="display text-3xl">Neuer Channel</h2>
         <p className="mt-2 mb-5 text-muted">Er bleibt geschlossen, bis du ein Programm zusammengestellt hast und ihn öffnest.</p>
         <NewCinema />
       </section>

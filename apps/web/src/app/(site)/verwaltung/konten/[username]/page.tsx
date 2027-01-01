@@ -73,7 +73,7 @@ export default async function Page({ params }: { params: Promise<{ username: str
               <RoleForm userId={who.id} role={who.role} />
               <p className="mt-3 text-sm text-muted">
                 Moderatoren greifen in allen Chats ein, bearbeiten Meldungen und sperren Konten. Admins vergeben außerdem Rollen und verwalten
-                das Dauerkino.
+                die Channels.
               </p>
             </section>
           )}

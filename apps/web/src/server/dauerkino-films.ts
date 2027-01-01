@@ -8,12 +8,12 @@ export interface ChannelFilm {
   genres: string[];
 }
 
-/** Räume für den allerersten Start. Danach verwalten Admins alles unter /verwaltung/dauerkino. */
+/** Räume für den allerersten Start. Danach verwalten Admins alles unter /verwaltung/channels. */
 export const DAUERKINO_ROOMS = [
-  { key: "action", title: "Dauerkino Action" },
-  { key: "komoedie", title: "Dauerkino Komödie" },
-  { key: "mystery", title: "Dauerkino Mystery" },
-  { key: "abenteuer", title: "Dauerkino Abenteuer" },
+  { key: "action", title: "TeleJam Action" },
+  { key: "komoedie", title: "TeleJam Komödie" },
+  { key: "mystery", title: "TeleJam Mystery" },
+  { key: "abenteuer", title: "TeleJam Abenteuer" },
 ] as const;
 
 export const CINEMA_TEXT = "Automatisches Programm: Hier laufen rund um die Uhr kostenlose Filme von YouTube, für alle zur selben Zeit.";

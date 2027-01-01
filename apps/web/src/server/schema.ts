@@ -23,6 +23,8 @@ export const user = pgTable("user", {
   showReactions: boolean("show_reactions").default(true).notNull(),
   /** Zustimmung zu Nutzungsbedingungen und Datenschutzerklärung. Leer bei Konten von davor. */
   termsAcceptedAt: at("terms_accepted_at"),
+  /** Wann das Willkommens-Popup geschlossen wurde. Leer, solange es noch kommen soll */
+  welcomedAt: at("welcomed_at"),
   /** Rolle im Team von TeleJam, gilt auf der ganzen Plattform. Leer bei allen anderen */
   role: text("role").$type<StaffRole>(),
   /** Vom Team gesperrt, nicht nur im Chat eines Hosts. Ob die Sperre noch gilt, sagt isBlocked. */

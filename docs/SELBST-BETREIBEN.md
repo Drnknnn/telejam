@@ -42,12 +42,12 @@ Ohne weitere Angaben läuft der eingebaute Login. Trägst du beide Schlüssel vo
 |---|---|---|
 | Mod | den Kanal eines Hosts | Nachrichten löschen, Zuschauer im Chat sperren, den Chat bremsen |
 | Moderator | die ganze Seite | überall moderieren, Jams beenden, Konten sperren, Meldungen bearbeiten |
-| Admin | die ganze Seite | zusätzlich Rollen vergeben und das Dauerkino verwalten |
+| Admin | die ganze Seite | zusätzlich Rollen vergeben und die Channels verwalten |
 
 Mods ernennt der Host selbst. Die ersten Admins stehen in `ADMIN_USERS`, alle weiteren Rollen vergeben sie auf der Seite unter `/verwaltung`.
 
-## Dauerkino
+## Channels
 
-In diesen Räumen laufen kostenlose YouTube-Filme, jeder ab der vollen Stunde und dazwischen Pausenbilder. Räume und Programm stellen Admins unter `/verwaltung/dauerkino` zusammen. `DAUERKINO=0` schaltet es ab.
+Hier laufen kostenlose YouTube-Filme, jeder ab der vollen Stunde und dazwischen Pausenbilder. Channels und Programm stellen Admins unter `/verwaltung/channels` zusammen. `DAUERKINO=0` schaltet sie ab.
 
 Nimm nur Filme von Kanälen, die die Rechte daran haben, und keine ab 16 oder 18: Eine Altersprüfung gibt es nicht.

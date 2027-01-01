@@ -11,6 +11,6 @@ Richtung: **Play auf dem j**. Das Zeichen auf dem j zeigt, was gerade läuft.
 | `logo/klein-*` | Eigene Fassung für 32 und 16 Pixel, je Zustand: play, pause, offen (Lobby), nach (Aufholen), live |
 | `farben.css` | Farben, Schriften und der Hüpfer als CSS |
 
-Die Pausenbilder des Dauerkinos liegen in `apps/web/public/pause/` (1280 × 720, WebP), mit KI erzeugt: Knetfiguren vor fast schwarzem Grund, Flieder und Gelb als Akzente, unten Platz für die Schrift.
+Die Pausenbilder der Channels liegen in `apps/web/public/pause/` (1280 × 720, WebP), mit KI erzeugt: Knetfiguren vor fast schwarzem Grund, Flieder und Gelb als Akzente, unten Platz für die Schrift.
 
 Der Countdown hat keine Datei: Dort steht die Zahl in Gabarito 800 anstelle des Zeichens.

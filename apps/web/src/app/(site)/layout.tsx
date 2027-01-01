@@ -30,6 +30,9 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
             <Link href="/stoebern" className="py-2 font-semibold hover:text-lilac max-md:hidden">
               Stöbern
             </Link>
+            <Link href="/hilfe" className="-ml-1 py-2 font-semibold hover:text-lilac max-md:hidden">
+              So geht’s
+            </Link>
           </div>
           <form action="/suche" role="search" className="relative hidden w-full max-w-md md:block">
             <Search aria-hidden className="absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted" />
@@ -71,6 +74,9 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         <footer className="lg:group-has-[[data-lobby]]/site:hidden border-t border-line px-6 py-5 text-sm text-muted">
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
             <LegalLinks>
+              <Link href="/hilfe" className="hover:text-text">
+                So geht’s
+              </Link>
               <Link href="/plugin" className="hover:text-text">
                 Plugin
               </Link>

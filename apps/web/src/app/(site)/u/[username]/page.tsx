@@ -37,7 +37,7 @@ export default async function Page({ params }: Props) {
             </p>
             {host.bio && <p className="mt-3 max-w-xl whitespace-pre-line">{host.bio}</p>}
             {isStaff(me) && (
-              <Link href={isDauerkino(host.id) ? "/verwaltung/dauerkino" : `/verwaltung/konten/${host.username}`} className="mt-3 mr-5 inline-block text-sm font-semibold text-lilac-light hover:underline">
+              <Link href={isDauerkino(host.id) ? "/verwaltung/channels" : `/verwaltung/konten/${host.username}`} className="mt-3 mr-5 inline-block text-sm font-semibold text-lilac-light hover:underline">
                 Verwalten
               </Link>
             )}

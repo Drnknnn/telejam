@@ -233,7 +233,7 @@ export function Lobby({ sessionId, provider, startsAt, description, tags, isPriv
             </div>
           )}
 
-          {isHost && <HostPanel room={room} you={me} counting={count > 0} media={media} send={send} broken={youtube.broken} />}
+          {isHost && <HostPanel room={room} startsAt={startsAt} you={me} counting={count > 0} media={media} send={send} broken={youtube.broken} />}
 
           {!cinema && <GuestAsk room={room} you={state.you} send={send} className="rounded-xl border" />}
           {discord && <DiscordBox room={room} you={state.you} hostName={channel.name} send={send} onSetup={setup.show} />}

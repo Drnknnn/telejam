@@ -133,7 +133,7 @@ export function PlaylistImport({ list, taken, onAdd, onClose }: { list: string; 
               </button>
             ))}
           </div>
-          {shown === "adult" && <p className="mt-3 text-sm text-[#f5d565]">Das Dauerkino hat keine Altersprüfung. Filme ab 16 gehören dort nicht hinein.</p>}
+          {shown === "adult" && <p className="mt-3 text-sm text-[#f5d565]">Channels haben keine Altersprüfung. Filme ab 16 gehören dort nicht hinein.</p>}
           <ul className="mt-3 max-h-[32rem] divide-y divide-line overflow-y-auto">
             {rows
               .filter((r) => groupOf(r) === shown)
@@ -197,7 +197,7 @@ export function PlaylistImport({ list, taken, onAdd, onClose }: { list: string; 
 
       {picked.length > room && (
         <p role="alert" className="mt-3 text-sm text-[#ff9ca1]">
-          In einen Raum passen höchstens {MAX_FILMS} Filme, hier sind noch {room} Plätze frei.
+          In einen Channel passen höchstens {MAX_FILMS} Filme, hier sind noch {room} Plätze frei.
         </p>
       )}
       <div className="mt-5 flex flex-wrap gap-2">

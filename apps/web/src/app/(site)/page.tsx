@@ -1,15 +1,18 @@
 import Link from "next/link";
 import { Featured } from "@/components/featured";
+import { FilmIdeas } from "@/components/film-ideas";
 import { LiveNow } from "@/components/live-now";
 import { LiveHosts } from "@/components/rail";
 import { SessionGrid } from "@/components/session-card";
 import { TimeList } from "@/components/time-list";
+import { Welcome } from "@/components/welcome";
 import { byViewers, pickFeatured } from "@/lib/browse";
 import { inProgrammeOrder } from "@/lib/dauerkino";
 import { dayKey, dayLabel } from "@/lib/days";
 import { currentUser } from "@/server/auth";
-import { viewerZone } from "@/server/country";
+import { viewerCountry, viewerZone } from "@/server/country";
 import { demoEnabled } from "@/server/env";
+import { suggestedFilms } from "@/server/films";
 import { followedHosts, joinedSessions, upcomingSessions } from "@/server/queries";
 
 export default async function Home() {
@@ -36,9 +39,25 @@ export default async function Home() {
   const next = later.filter((s) => dayKey(Date.parse(s.startsAt), timeZone) === day).slice(0, 6);
   const list = { timeZone, userId: me?.id, joined: new Set(mine.filter((s) => s.host.id !== me?.id).map((s) => s.id)) };
 
-  if (!all.length && !mine.length) return <Intro loggedIn={Boolean(me)} />;
+  // Wer schon einen Jam geplant hat, braucht keinen Anstoß mehr.
+  const hosting = mine.some((s) => s.host.id === me?.id);
+  const ideas = hosting ? [] : await suggestedFilms(await viewerCountry(me));
+  // Zugesagte bleiben im Popup stehen, sonst verschwände die Zeile unter dem Klick.
+  const planned = all.filter((s) => s.status === "planned");
+  const welcome = me && !me.welcomedAt && !hosting && (
+    <Welcome name={me.name} films={ideas.slice(0, 4)} jams={(planned.length ? planned : live.length ? live : cinema).slice(0, 3)} joined={[...list.joined]} />
+  );
+
+  if (!all.length && !mine.length)
+    return (
+      <>
+        {welcome}
+        <Intro loggedIn={Boolean(me)} />
+      </>
+    );
   return (
     <div className="mx-auto max-w-[100rem] space-y-14 px-4 py-6 sm:px-6 sm:pt-8 sm:pb-16">
+      {welcome}
       <LiveHosts followed={followed} />
       {featured.length > 0 && <Featured sessions={featured} current={all.map((s) => `${s.id}:${s.status}`)} joined={[...list.joined]} userId={me?.id} />}
       {!me && <Pitch />}
@@ -52,8 +71,13 @@ export default async function Home() {
           <LiveNow sessions={live} genres={genres} />
         </Row>
       )}
+      {ideas.length > 0 && (
+        <Row title="Was zeigst du als Nächstes?" text="Such dir einen Film aus, setz eine Uhrzeit und lade deine Leute ein." href="/planen" action="Anderen Film suchen">
+          <FilmIdeas films={ideas} />
+        </Row>
+      )}
       {cinema.length > 0 && (
-        <Row title="Dauerkino" text="Hier läuft immer etwas: kostenlose Filme von YouTube, für alle zur selben Zeit. Ohne Abo und ohne Plugin.">
+        <Row title="Channels" text="Hier läuft immer etwas: kostenlose Filme von YouTube, für alle zur selben Zeit. Ohne Abo und ohne Plugin.">
           <SessionGrid sessions={cinema} />
         </Row>
       )}
@@ -66,7 +90,7 @@ export default async function Home() {
   );
 }
 
-function Row({ title, text, href, children }: { title: string; text?: string; href?: string; children: React.ReactNode }) {
+function Row({ title, text, href, action, children }: { title: string; text?: string; href?: string; /** Statt „Alle ansehen“ */ action?: string; children: React.ReactNode }) {
   return (
     <section>
       <div className="mb-5 flex items-end justify-between gap-4">
@@ -75,8 +99,8 @@ function Row({ title, text, href, children }: { title: string; text?: string; hr
           {text && <p className="mt-2 max-w-2xl text-muted">{text}</p>}
         </div>
         {href && (
-          <Link href={href} aria-label={`${title}: alle ansehen`} className="shrink-0 font-semibold text-muted hover:text-text hover:underline">
-            Alle ansehen
+          <Link href={href} aria-label={action ?? `${title}: alle ansehen`} className="shrink-0 font-semibold text-muted hover:text-text hover:underline">
+            {action ?? "Alle ansehen"}
           </Link>
         )}
       </div>

@@ -123,7 +123,7 @@ function Slide({ session: s, joined, own, first }: { session: SessionCardData; j
       <Link href={`/u/${s.host.username}`} className="flex max-w-full items-center gap-3 hover:text-lilac">
         <HostAvatar host={s.host} size={40} />
         <span className="min-w-0 truncate">
-          {s.auto ? "im" : "mit"} <StaffIcon role={s.host.role} />
+          {s.auto ? "auf" : "mit"} <StaffIcon role={s.host.role} />
           <strong>{s.host.name}</strong>
         </span>
         <span className="flex shrink-0" title={PROVIDER_NAMES[s.provider]}>

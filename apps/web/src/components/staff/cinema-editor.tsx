@@ -154,7 +154,7 @@ export function CinemaEditor({ cinema, films: initial, air, now }: Props) {
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-panel p-4">
           <p>
             {!cinema.active ? (
-              "Dieser Raum ist geschlossen."
+              "Dieser Channel ist geschlossen."
             ) : running ? (
               <>
                 Gerade läuft <strong>{current?.title ?? "ein Film, der nicht mehr im Programm steht"}</strong>, noch bis{" "}
@@ -165,7 +165,7 @@ export function CinemaEditor({ cinema, films: initial, air, now }: Props) {
                 Gerade ist Pause. Weiter geht es um <Clock iso={new Date(air.startsAt).toISOString()} /> Uhr.
               </>
             ) : (
-              "Der Raum öffnet sich gerade."
+              "Der Channel öffnet sich gerade."
             )}
           </p>
           {running && (
@@ -331,9 +331,9 @@ export function CinemaEditor({ cinema, films: initial, air, now }: Props) {
       </section>
 
       <section>
-        <h3 className="display text-3xl">Raum löschen</h3>
-        <p className="mt-2 mb-4 text-muted">Das entfernt auch Programm, Chat und Follower. Willst du nur eine Weile pausieren, schließ den Raum stattdessen.</p>
-        <SureButton label="Raum löschen" sure="Wirklich löschen?" action={() => deleteCinemaAction(cinema.id)} />
+        <h3 className="display text-3xl">Channel löschen</h3>
+        <p className="mt-2 mb-4 text-muted">Das entfernt auch Programm, Chat und Follower. Willst du nur eine Weile pausieren, schließ den Channel stattdessen.</p>
+        <SureButton label="Channel löschen" sure="Wirklich löschen?" action={() => deleteCinemaAction(cinema.id)} />
       </section>
 
       {(dirty || saved || result) && (

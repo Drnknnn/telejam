@@ -92,8 +92,8 @@ export function AddFilm({ taken, onAdd }: Props) {
           </p>
         )}
         <p className="mt-3 text-sm text-muted">
-          Nimm nur ganze Filme von offiziellen Kanälen mit Lizenz, zum Beispiel Netzkino oder Moviedome, und höchstens FSK 12. Das Dauerkino
-          läuft rund um die Uhr ohne Altersprüfung.
+          Nimm nur ganze Filme von offiziellen Kanälen mit Lizenz, zum Beispiel Netzkino oder Moviedome, und höchstens FSK 12. Channels
+          laufen rund um die Uhr ohne Altersprüfung.
         </p>
       </form>
     );

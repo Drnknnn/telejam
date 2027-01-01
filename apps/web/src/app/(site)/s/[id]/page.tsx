@@ -69,15 +69,15 @@ export default async function Page({ params }: Props) {
           <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
             {me.id !== host.id && <ReportLink id={id} newTab />}
             {isStaff(me) && (
-              <Link href={auto ? "/verwaltung/dauerkino" : `/verwaltung/konten/${host.username}`} target="_blank" className="text-lilac hover:underline">
-                {auto ? "Dauerkino verwalten" : "Host verwalten"}
+              <Link href={auto ? "/verwaltung/channels" : `/verwaltung/konten/${host.username}`} target="_blank" className="text-lilac hover:underline">
+                {auto ? "Channel verwalten" : "Host verwalten"}
               </Link>
             )}
           </div>
         }
         hostRow={
           channel && (
-            <section aria-label={auto ? "Kanal" : "Host"} className="flex flex-wrap items-center gap-4 rounded-xl bg-panel p-4">
+            <section aria-label={auto ? "Channel" : "Host"} className="flex flex-wrap items-center gap-4 rounded-xl bg-panel p-4">
               <Link href={`/u/${host.username}`} target="_blank" className="flex min-w-0 flex-1 items-center gap-4 hover:text-lilac">
                 <Avatar {...channel} size={56} />
                 <span className="min-w-0">

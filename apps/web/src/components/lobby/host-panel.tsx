@@ -2,9 +2,12 @@
 
 import { PROVIDER_NAMES, parseFilmLink, playsInLobby, type ClientMessage, type Member, type RoomSnapshot } from "@flickmates/shared";
 import { Mic, MicOff, Pause, Play, Power, Video, VideoOff } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { Clock } from "../time";
 
 const COUNTDOWN = 15;
+/** So kurz vor der geplanten Zeit startet der Film ohne Rückfrage. */
+const EARLY = 60_000;
 
 export interface HostMedia {
   audio: boolean;
@@ -15,6 +18,8 @@ export interface HostMedia {
 
 interface Props {
   room: RoomSnapshot;
+  /** Geplanter Beginn */
+  startsAt: string;
   you: Member | undefined;
   counting: boolean;
   media: HostMedia;
@@ -23,11 +28,23 @@ interface Props {
   broken: boolean;
 }
 
-export function HostPanel({ room, you, counting, media, send, broken }: Props) {
+export function HostPanel({ room, startsAt, you, counting, media, send, broken }: Props) {
   const [link, setLink] = useState("");
   const [linkError, setLinkError] = useState(false);
+  const early = useRef<HTMLDialogElement>(null);
+  /** Minuten bis zum geplanten Beginn, als der Host zu früh auf „Film starten“ geklickt hat */
+  const [left, setLeft] = useState(0);
   const { playback } = room;
   const inLobby = playsInLobby(room.provider);
+
+  const start = () => send({ type: "host.start", delay: COUNTDOWN });
+
+  function ask() {
+    const ahead = Date.parse(startsAt) - Date.now();
+    if (ahead <= EARLY) return start();
+    setLeft(Math.round(ahead / 60_000));
+    early.current?.showModal();
+  }
 
   return (
     <section aria-label="Host-Studio" className="rounded-xl bg-panel p-4 sm:p-5">
@@ -36,7 +53,7 @@ export function HostPanel({ room, you, counting, media, send, broken }: Props) {
           <button
             type="button"
             disabled={!room.url}
-            onClick={() => send({ type: "host.start", delay: COUNTDOWN })}
+            onClick={ask}
             className="btn btn-primary px-6 py-3 text-base"
           >
             <Play className="size-5 fill-current" /> Film starten
@@ -70,6 +87,37 @@ export function HostPanel({ room, you, counting, media, send, broken }: Props) {
           <Power className="size-5" /> Beenden
         </button>
       </div>
+      <dialog
+        ref={early}
+        aria-labelledby="early-title"
+        onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
+        className="m-auto w-[min(27rem,calc(100vw-2rem))] rounded-2xl border border-line bg-raised text-text shadow-2xl backdrop:bg-black/70"
+      >
+        <div className="p-6">
+          <h2 id="early-title" className="display text-3xl">
+            Schon jetzt starten?
+          </h2>
+          <p className="mt-3 text-muted">
+            Dein Jam ist für <Clock iso={startsAt} /> Uhr geplant, also erst in {left === 1 ? "einer Minute" : `${left} Minuten`}. Startest du
+            jetzt, geht der Film bei allen in der Lobby auf. Wer pünktlich kommt, verpasst den Anfang.
+          </p>
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row-reverse">
+            <button type="button" onClick={() => early.current?.close()} className="btn btn-primary flex-1 py-3">
+              Noch warten
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                early.current?.close();
+                start();
+              }}
+              className="btn btn-quiet flex-1 py-3"
+            >
+              Jetzt starten
+            </button>
+          </div>
+        </div>
+      </dialog>
       {room.discord && room.discord.where !== "room" && !playback.started && (
         <p className="mt-3 text-sm text-[#f5d565]">Dich hört noch niemand. Starten kannst du trotzdem.</p>
       )}

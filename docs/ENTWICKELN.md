@@ -19,7 +19,7 @@ Wo was passiert:
 |---|---|
 | Lobby, Chat, Rechte | `apps/web/src/server/rooms.ts` |
 | Mods und Sperren | `apps/web/src/server/moderation.ts` |
-| Dauerkino | `apps/web/src/server/dauerkino*.ts`, Pausenbilder in `apps/web/src/lib/breaks.ts` |
+| Channels | `apps/web/src/server/dauerkino*.ts`, Pausenbilder in `apps/web/src/lib/breaks.ts` |
 | Discord-Bot | `apps/web/src/server/discord/` |
 | Anmeldung | `apps/web/src/server/auth.ts`, mit Clerk `clerk.ts` daneben |
 

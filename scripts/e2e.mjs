@@ -383,9 +383,29 @@ async function lateEvening() {
   }));
 }
 
+/** Das Willkommens-Popup kommt auf der Startseite genau einmal. Plakate führen direkt zum Planen. */
+async function welcome(page) {
+  const popup = page.getByRole("dialog", { name: /^Willkommen/ });
+  await page.goto(ORIGIN);
+  await popup.waitFor();
+  await shot(page, "7b-willkommen");
+  const join = popup.getByRole("button", { name: "Ich bin dabei" }).first();
+  await join.click();
+  await until("Willkommen: Zusage klappt im Popup, und es bleibt offen", async () => (await popup.getByRole("button", { name: "Du bist dabei" }).count()) === 1);
+  await popup.getByRole("button", { name: "Du bist dabei" }).click();
+  await until("Willkommen: Zusage lässt sich zurücknehmen", async () => (await popup.getByRole("button", { name: "Du bist dabei" }).count()) === 0);
+  await popup.getByRole("link", { name: /^Jam mit .* planen$/ }).first().click();
+  await page.waitForURL(/\/planen\?film=\d+/);
+  await until("Willkommen: Plakat bringt den Film mit zum Planen", async () => (await page.getByRole("dialog", { name: "Wo schaut ihr?" }).count()) + (await page.getByRole("button", { name: "Anderen Film wählen" }).count()) > 0);
+  await page.goto(ORIGIN);
+  await page.getByRole("heading", { name: "Was zeigst du als Nächstes?" }).waitFor();
+  await sleep(1000);
+  check("Willkommen: kommt kein zweites Mal", (await popup.count()) === 0);
+}
+
 /** Das Karussell auf der Startseite: laufende und geplante Jams, blättern in beide Richtungen, zusagen. */
 async function featured(page) {
-  await page.goto(ORIGIN);
+  await welcome(page);
   const box = page.getByRole("region", { name: "Ausgewählte Jams" });
   const slides = box.locator("li");
   // Erst wenn das Blättern zur Ruhe gekommen ist, zählt der Platz.
@@ -458,6 +478,31 @@ async function seededEvening() {
   const lines = await page.getByRole("log").locator("> div").allInnerTexts();
   await until("Testdaten: Zuschauer schreiben im Chat", async () => (await page.getByRole("log").locator("> div").allInnerTexts()).at(-1) !== lines.at(-1), 25_000);
   await shot(page, "7-testdaten-lobby");
+  await earlyStart(solo);
+}
+
+/** Vor der geplanten Zeit startet der Film erst nach einer Rückfrage. */
+async function earlyStart({ page }) {
+  await page.goto(`${ORIGIN}/planen?film=27205`);
+  await page.getByRole("dialog", { name: "Wo schaut ihr?" }).getByRole("button", { name: "Netflix" }).click();
+  const at = new Date(Date.now() + 20 * 60_000);
+  const two = (n) => String(n).padStart(2, "0");
+  await page.getByLabel("Datum").fill(`${at.getFullYear()}-${two(at.getMonth() + 1)}-${two(at.getDate())}`);
+  await page.getByLabel("Uhrzeit").fill(`${two(at.getHours())}:${two(at.getMinutes())}`);
+  await page.locator("#url").fill("https://www.netflix.com/title/70131314");
+  await page.getByRole("button", { name: "Jam planen", exact: true }).click();
+  await inNewLobby({ page });
+  const start = page.getByRole("button", { name: "Film starten" });
+  const ask = page.getByRole("dialog", { name: "Schon jetzt starten?" });
+  await start.click();
+  await ask.waitFor();
+  await shot(page, "7c-zu-frueh");
+  await ask.getByRole("button", { name: "Noch warten" }).click();
+  await sleep(1000);
+  check("Zu früh: Warten startet nichts", await start.isVisible());
+  await start.click();
+  await ask.getByRole("button", { name: "Jetzt starten" }).click();
+  await until("Zu früh: Nach der Rückfrage startet der Film", async () => (await start.count()) === 0);
 }
 
 /** Host und Gast kommen über das Popup in den Discord-Raum und werden durch zwei Jams geführt. */
