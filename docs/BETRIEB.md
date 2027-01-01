@@ -21,7 +21,7 @@ Das SSH-Ziel steht in der Datei `.ssh-ziel` im Projektordner, sie kommt nicht in
 
 | Befehl | Zweck |
 |---|---|
-| `telejam-betreiber` | Impressum, Datenschutz und Ko-fi-Link eintragen |
+| `telejam-betreiber` | Impressum, Datenschutz und die Adresse hinter dem Ko-fi-Button eintragen |
 | `telejam-clerk` | Schlüssel von Clerk eintragen, auch beim Wechsel in den Echtbetrieb |
 | `telejam-discord` | Angaben zu Discord eintragen, siehe [DISCORD.md](DISCORD.md) |
 | `telejam-tuer auf` / `zu` / `status` | Für alle öffnen oder das Passwort wieder davorsetzen |

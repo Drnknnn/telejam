@@ -1,6 +1,7 @@
-import { Bug, Clapperboard, Code, Coffee, ExternalLink, Languages, type LucideIcon } from "lucide-react";
+import { Bug, Clapperboard, Code, ExternalLink, Languages, type LucideIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { KofiButton } from "@/components/kofi-button";
 import { kofiUrl, sourceUrl } from "@/server/env";
 
 export const metadata: Metadata = {
@@ -37,15 +38,11 @@ export default function Page() {
         TeleJam ist Open Source: Webseite, Plugin und Discord-Bot liegen offen auf GitHub. Du kannst nachsehen, was mit deinen Daten
         passiert, Fehler beheben, Neues bauen oder TeleJam selbst betreiben.
       </p>
-      <div className="mt-8 flex flex-wrap gap-3">
+      <div className="mt-8 flex flex-wrap items-center gap-3">
         <a href={source} target="_blank" rel="noreferrer" className="btn btn-primary">
           <Code aria-hidden className="size-4" /> Code auf GitHub
         </a>
-        {kofi && (
-          <a href={kofi} target="_blank" rel="noreferrer" className="btn btn-quiet">
-            <Coffee aria-hidden className="size-4" /> Auf Ko-fi unterstützen
-          </a>
-        )}
+        <KofiButton />
       </div>
 
       <h2 className="display mt-14 text-4xl">So kannst du helfen</h2>

@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import Link from "next/link";
 import { AuthProvider } from "@/components/auth-provider";
 import { AutoRefresh } from "@/components/auto-refresh";
+import { KofiButton } from "@/components/kofi-button";
 import { LegalLinks } from "@/components/legal";
 import { Logo } from "@/components/logo";
 import { Rail } from "@/components/rail";
@@ -12,12 +13,11 @@ import { UserMenu } from "@/components/user-menu";
 import { TIME_ZONE_COOKIE } from "@/lib/countries";
 import { isStaff } from "@/lib/roles";
 import { currentUser } from "@/server/auth";
-import { clerkEnabled, demoEnabled, kofiUrl, sourceUrl } from "@/server/env";
+import { clerkEnabled, demoEnabled, sourceUrl } from "@/server/env";
 import { followedHosts } from "@/server/queries";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const me = await currentUser();
-  const kofi = kofiUrl();
   const hosts = me ? await followedHosts(me.id) : [];
   return (
     <AuthProvider>
@@ -69,27 +69,25 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           <main className="min-w-0 flex-1">{children}</main>
         </div>
         <footer className="lg:group-has-[[data-lobby]]/site:hidden border-t border-line px-6 py-5 text-sm text-muted">
-          <LegalLinks>
-            <Link href="/plugin" className="hover:text-text">
-              Plugin
-            </Link>
-            <Link href="/mitmachen" className="hover:text-text">
-              Mitmachen
-            </Link>
-            <a href={sourceUrl()} target="_blank" rel="noreferrer" className="hover:text-text">
-              GitHub
-            </a>
-            {kofi && (
-              <a href={kofi} target="_blank" rel="noreferrer" className="hover:text-text">
-                Ko-fi
-              </a>
-            )}
-            {demoEnabled() && (
-              <Link href="/testdaten" className="hover:text-text">
-                Testdaten
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+            <LegalLinks>
+              <Link href="/plugin" className="hover:text-text">
+                Plugin
               </Link>
-            )}
-          </LegalLinks>
+              <Link href="/mitmachen" className="hover:text-text">
+                Mitmachen
+              </Link>
+              <a href={sourceUrl()} target="_blank" rel="noreferrer" className="hover:text-text">
+                GitHub
+              </a>
+              {demoEnabled() && (
+                <Link href="/testdaten" className="hover:text-text">
+                  Testdaten
+                </Link>
+              )}
+            </LegalLinks>
+            <KofiButton />
+          </div>
           <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
             <a href="https://www.themoviedb.org/" target="_blank" rel="noreferrer" className="shrink-0">
               {/* eslint-disable-next-line @next/next/no-img-element */}
