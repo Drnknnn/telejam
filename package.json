@@ -19,7 +19,7 @@
     "test:firefox": "node scripts/e2e-firefox.mjs"
   },
   "devDependencies": {
-    "@types/node": "^22.20.8",
+    "@types/node": "^26.6.12",
     "playwright-core": "1.60",
     "typescript": "5.9",
     "vitest": "^5.1.2"
