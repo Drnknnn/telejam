@@ -21,7 +21,7 @@ const dir = mkdtempSync(join(tmpdir(), "flickmates-test-"));
 const START = Date.UTC(2030, 0, 1, 20, 10);
 const NINE = Date.UTC(2030, 0, 1, 21);
 const MINUTE = 60_000;
-const ROOM = "dauerkino-action";
+const ROOM = "channel-action";
 /** 100 Minuten lang */
 const film = (n: number, seconds = 6000): ChannelFilm => ({ video: `film0000${n}aa`, seconds, tmdbId: n, title: `Film ${n}`, year: 2000 + n, genres: ["Action"] });
 const list = [film(1), film(2), film(3)];
@@ -79,7 +79,7 @@ afterAll(() => {
 });
 beforeEach(async () => {
   [time, dead, shown, ended] = [START, [], [], []];
-  await getDb().delete(user).where(like(user.id, "dauerkino-%"));
+  await getDb().delete(user).where(like(user.id, "channel-%"));
 });
 
 describe("Ablauf", () => {
@@ -188,12 +188,12 @@ describe("Ablauf", () => {
 
   it("lässt beim Umstieg den Film aus der Zeit vor der Verwaltung zu Ende laufen", async () => {
     const startedAt = new Date(START);
-    await getDb().insert(user).values({ id: ROOM, name: "Dauerkino Action", username: "dauerkino.action" });
+    await getDb().insert(user).values({ id: ROOM, name: "TeleJam Action", username: "channel.action" });
     await getDb().insert(watchSessions).values({
       id: ROOM,
       hostId: ROOM,
       provider: "youtube",
-      title: "Dauerkino Action",
+      title: "TeleJam Action",
       description: CINEMA_TEXT,
       url: "https://www.youtube.com/watch?v=film00002aa",
       startsAt: startedAt,

@@ -1,6 +1,7 @@
 import type { StaffRole } from "@flickmates/shared";
 import { and, count, desc, eq, gt, ilike, inArray, isNotNull, isNull, notLike, or, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
+import { ANY_CINEMA } from "@/lib/dauerkino";
 import { isAdmin, isBlocked, isStaff, mayModerate } from "@/lib/roles";
 import { getDb } from "./db";
 import { adminNames } from "./env";
@@ -100,7 +101,7 @@ export async function endSession(by: Account, sessionId: string, reason: string)
     .select({ id: watchSessions.id, title: watchSessions.title, host: { id: user.id, role: user.role } })
     .from(watchSessions)
     .innerJoin(user, eq(user.id, watchSessions.hostId))
-    .where(and(eq(watchSessions.id, sessionId), isNull(watchSessions.endedAt), notLike(watchSessions.id, "dauerkino-%")));
+    .where(and(eq(watchSessions.id, sessionId), isNull(watchSessions.endedAt), notLike(watchSessions.id, ANY_CINEMA)));
   if (!found) return "Dieser Jam ist schon zu Ende.";
   if (!mayModerate(by, found.host)) return "Diesen Jam darfst du nicht beenden.";
   if (!reason) return "Bitte nenn einen Grund.";
@@ -122,7 +123,7 @@ const person = {
 /** Gesperrt und die Frist läuft noch */
 export const blocked = () => and(isNotNull(user.blockedAt), or(isNull(user.blockedUntil), gt(user.blockedUntil, new Date())));
 /** Die Konten des Dauerkinos sind keine Personen. */
-const human = () => notLike(user.id, "dauerkino-%");
+const human = () => notLike(user.id, ANY_CINEMA);
 
 /** Ohne Suche: das Team, die Gesperrten und die neuesten Konten. */
 export async function usersOverview(query: string) {

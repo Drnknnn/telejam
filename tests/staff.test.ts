@@ -91,8 +91,8 @@ it("beendet fremde Jams mit Grund", async () => {
 });
 
 it("findet Konten, zeigt aber keine Räume des Dauerkinos", async () => {
-  await getDb().insert(user).values({ id: "dauerkino-action", name: "Dauerkino Action", username: "dauerkino.action" });
+  await getDb().insert(user).values({ id: "channel-action", name: "TeleJam Action", username: "channel.action" });
   expect((await usersOverview("RUD")).found!.map((u) => u.id)).toEqual(["rudi"]);
-  expect((await usersOverview("dauerkino")).found).toEqual([]);
-  expect(await accountOverview("dauerkino.action")).toBeNull();
+  expect((await usersOverview("channel")).found).toEqual([]);
+  expect(await accountOverview("channel.action")).toBeNull();
 });

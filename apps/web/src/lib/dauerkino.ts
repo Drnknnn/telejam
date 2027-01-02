@@ -1,5 +1,7 @@
-/** Auf der Seite heißen die Räume „Channels“. Im Code und in den Kennungen bleibt es beim ersten Namen. */
-const PREFIX = "dauerkino-";
+/** Auf der Seite und in Links heißen die Räume „Channels“, nur im Code bleibt es beim ersten Namen. */
+const PREFIX = "channel-";
+/** Alle Kennungen von Räumen, für Abfragen mit LIKE */
+export const ANY_CINEMA = `${PREFIX}%`;
 
 /** Gilt für Konto und Jam. Echte Kennungen sind zufällig und beginnen nie so. */
 export const isDauerkino = (id: string) => id.startsWith(PREFIX);

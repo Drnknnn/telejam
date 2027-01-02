@@ -1,6 +1,6 @@
 import { and, count, desc, eq, gt, ilike, inArray, isNull, notLike, or, sql, type SQL } from "drizzle-orm";
 import { MAX_LENGTH, NO_SHOW_AFTER, sessionStatus, type SessionStatus } from "@/lib/status";
-import { isDauerkino } from "@/lib/dauerkino";
+import { ANY_CINEMA, isDauerkino } from "@/lib/dauerkino";
 import type { Provider, StaffRole } from "@flickmates/shared";
 import { cache } from "react";
 import { cinemaPlans, type Upcoming } from "./cinemas";
@@ -216,7 +216,7 @@ export const popularHosts = cache(async (limit = 12): Promise<(Host & { follower
     .from(follows)
     .innerJoin(user, eq(user.id, follows.hostId))
     // Das Dauerkino hat in der Leiste einen eigenen Platz.
-    .where(notLike(user.id, "dauerkino-%"))
+    .where(notLike(user.id, ANY_CINEMA))
     .groupBy(user.id)
     .orderBy(desc(followers))
     .limit(limit);
