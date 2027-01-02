@@ -165,6 +165,15 @@ export default async function Page({ params }: Props) {
           </div>
           <div className="mt-6 max-w-2xl">
             <Availability {...availability} always />
+            {session.onYoutube && status !== "ended" && (
+              <p className="text-muted">
+                Dieser Film läuft direkt auf YouTube. Du brauchst dafür einen Computer mit dem{" "}
+                <Link href="/plugin" className="underline hover:text-text">
+                  TeleJam-Plugin
+                </Link>{" "}
+                und bei einer Altersbeschränkung ein YouTube-Konto mit bestätigtem Alter.
+              </p>
+            )}
           </div>
           {isHost && session.isPrivate && status === "planned" && (
             <p className="mt-4 text-muted">Dieser Jam ist nirgends gelistet. Wer den Link hat, kann mitschauen.</p>

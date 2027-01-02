@@ -121,9 +121,9 @@ export default async function Page() {
 
       <h2>YouTube</h2>
       <p>
-        TeleJam nutzt die YouTube API Services. Der Player lädt erst, wenn du „Film öffnen“ oder einen Trailer anklickst. Dann
-        bekommt Google deine IP-Adresse und Angaben zu deinem Gerät, kann Daten auf deinem Gerät speichern und Werbung zeigen, auch
-        auf Servern in den USA. Grundlage ist deine Einwilligung durch den Klick (Art. 6 Abs. 1 a DSGVO). Es gelten die{" "}
+        TeleJam nutzt die YouTube API Services. Der Player lädt erst, wenn du „Film öffnen“ oder einen Trailer anklickst oder beim
+        Planen einen YouTube-Link einfügst. Dann bekommt Google deine IP-Adresse und Angaben zu deinem Gerät, kann Daten auf deinem Gerät speichern und Werbung zeigen, auch
+        auf Servern in den USA. Grundlage ist deine Einwilligung durch diesen Schritt (Art. 6 Abs. 1 a DSGVO). Es gelten die{" "}
         <a href="https://www.google.com/policies/privacy" target="_blank" rel="noreferrer">
           Datenschutzerklärung von Google
         </a>{" "}
@@ -134,10 +134,11 @@ export default async function Page() {
         . Vorschaubilder und Filmposter lädt unser Server, dabei gehen keine Daten von dir an Google oder TMDB.
       </p>
 
-      <h2>Netflix, Prime Video und das Plugin</h2>
+      <h2>Streamingdienste und das Plugin</h2>
       <p>
-        Filme laufen dort über dein eigenes Konto. Das Browser-Plugin ist nur auf den Seiten von Netflix, Prime Video, Amazon und
-        TeleJam aktiv. An uns sendet es während eines Jams, ob der Film läuft, und beim Host dazu die Filmstelle und den Link
+        Bei Netflix und Prime Video laufen Filme über dein eigenes Konto, ebenso YouTube-Videos, die nur auf der Seite von YouTube
+        laufen dürfen. Das Browser-Plugin ist nur auf den Seiten von Netflix, Prime Video, Amazon, YouTube und TeleJam aktiv. Auf
+        YouTube wartet es, bis du in einem Jam bist, und greift nur beim Film dieses Jams ein. An uns sendet es während eines Jams, ob der Film läuft, und beim Host dazu die Filmstelle und den Link
         zum Film. Deine Zugangsdaten und dein Verlauf bei den Diensten bleiben uns unbekannt.
       </p>
 

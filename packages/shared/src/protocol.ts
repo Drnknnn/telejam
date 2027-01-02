@@ -140,6 +140,8 @@ export interface RoomSnapshot {
   filmTitle: string;
   provider: Provider;
   url: string | null;
+  /** Das YouTube-Video läuft nur auf der Seite von YouTube, also mit Plugin statt in der Lobby. */
+  onYoutube: boolean;
   hostId: string;
   mods: string[];
   /** Team von TeleJam, nach Kennung */
@@ -184,7 +186,7 @@ export type ServerMessage =
   | { type: "reaction"; userId: string; emoji: string }
   | { type: "playback"; playback: Playback; origin: string | null }
   /** filmTitle fehlt, wenn der Host nur den Link zum selben Film tauscht. */
-  | { type: "content"; url: string; filmTitle?: string; title?: string }
+  | { type: "content"; url: string; onYoutube?: boolean; filmTitle?: string; title?: string }
   | { type: "live"; live: Live }
   | { type: "discord"; discord: DiscordState | null }
   | { type: "ended" }

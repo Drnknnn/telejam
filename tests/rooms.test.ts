@@ -425,6 +425,24 @@ describe("Film in der Lobby (YouTube)", () => {
     expect(host.last("playback")?.playback).toMatchObject({ playing: false, position: 1 });
   });
 
+  it("geht auf Wunsch des Hosts zu YouTube, dann führt das Plugin", async () => {
+    const host = await join("host", "web");
+    const plugin = await join("host", "ext");
+    const guest = await join("gast", "web");
+    expect(guest.last("welcome")?.room.onYoutube).toBe(false);
+    const url = stored.url!;
+    await guest.say({ type: "host.content", url, onYoutube: true });
+    expect(guest.last("content")).toBeUndefined();
+    await host.say({ type: "host.content", url, onYoutube: true });
+    expect(guest.last("content")).toMatchObject({ url, onYoutube: true });
+    await host.say({ type: "host.start", delay: 3 });
+    time += 4000;
+    await host.say({ type: "host.playback", playing: false, position: 1, at: time });
+    expect(guest.last("playback")?.playback.playing).toBe(true);
+    await plugin.say({ type: "host.playback", playing: false, position: 1, at: time });
+    expect(guest.last("playback")?.playback).toMatchObject({ playing: false, position: 1 });
+  });
+
   it("lässt nur den Host führen", async () => {
     const host = await join("host", "web");
     const guest = await join("gast", "web");

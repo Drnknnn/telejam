@@ -45,7 +45,7 @@ export function startDemoSimulation(hub: RoomHub) {
     const live = Boolean(row.startedAt);
     // Wenige große und viele kleine Runden, wie auf jeder Streaming-Seite.
     const size = Math.round((live ? 14 : 5) + (live ? 170 : 40) * Math.random() ** 3);
-    const client = playsInLobby(row.provider) ? "web" : "ext";
+    const client = playsInLobby(row.provider, row.onYoutube) ? "web" : "ext";
     const cast: Cast = {
       room,
       client,

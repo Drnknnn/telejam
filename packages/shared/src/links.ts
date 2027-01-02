@@ -15,8 +15,11 @@ export const PROVIDER_NAMES: Record<Provider, string> = {
 
 const AMAZON_HOST = /^(www\.)?amazon\.(de|com|co\.uk|co\.jp)$/;
 
-/** YouTube läuft eingebettet in der Lobby, alles andere im eigenen Tab mit Plugin. */
-export const playsInLobby = (provider: Provider) => provider === "youtube";
+/**
+ * YouTube läuft eingebettet in der Lobby, alles andere im eigenen Tab mit Plugin.
+ * onYoutube = YouTube erlaubt das Video nur auf der eigenen Seite, etwa wegen einer Altersbeschränkung.
+ */
+export const playsInLobby = (provider: Provider, onYoutube = false) => provider === "youtube" && !onYoutube;
 
 /** Erkennt einen Link zu Netflix, Prime oder YouTube und bringt ihn auf die abspielbare Form. */
 export function parseFilmLink(input: string): FilmLink | null {

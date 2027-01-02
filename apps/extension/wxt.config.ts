@@ -15,7 +15,7 @@ export default defineConfig({
   manifest: ({ browser }) => ({
     // Lokal und auf Staging soll man das Plugin von dem aus dem Store unterscheiden können.
     name: { "https://telejam.tv": "TeleJam", "http://localhost:3000": "TeleJam (lokal)" }[APP_ORIGIN] ?? `TeleJam (${new URL(APP_ORIGIN).hostname})`,
-    description: "Schaut Filme bei Netflix und Prime Video synchron, mit Chat und Host neben dem Bild.",
+    description: "Schaut Filme bei Netflix, Prime Video und YouTube synchron, mit Chat und Host neben dem Bild.",
     homepage_url: APP_ORIGIN,
     ...(browser === "firefox"
       ? {

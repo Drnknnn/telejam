@@ -9,6 +9,8 @@ export interface SyncMedia {
   readonly readyState: number;
   readonly currentTime: number;
   playbackRate: number;
+  /** Werbung hält den Film gerade auf. Die eigene Stelle sagt dann noch nichts. */
+  readonly held?: boolean;
   play(): Promise<void>;
   pause(): void;
   addEventListener(type: string, listener: (event: Event) => void): void;
@@ -124,6 +126,8 @@ export class SyncController<V extends SyncMedia> {
     if (countdownMs(this.playback, now) > 0) return this.tick();
 
     if (this.isHost) {
+      // Läuft beim Host Werbung, bevor er wieder im Film war, warten alle dort, wo sie gerade sind.
+      if (video.held && !this.leading) this.player.seek(video, expectedPosition(this.playback, now));
       // Greift der Host selbst ein, gilt ab sofort sein Player.
       this.leading = true;
       this.hooks.report(!video.paused, video.currentTime, false);

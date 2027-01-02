@@ -102,5 +102,5 @@ export function useYouTube(handle: RoomHandle, enabled: boolean, isHost: boolean
   }, [videoId, isHost, send, serverNow, subscribe]);
 
   const resync = useCallback(() => controller.current?.resync(), []);
-  return { box, player, broken, resync };
+  return { box, player, broken: broken && enabled, resync };
 }

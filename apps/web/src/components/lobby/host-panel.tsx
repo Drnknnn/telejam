@@ -35,7 +35,7 @@ export function HostPanel({ room, startsAt, you, counting, media, send, broken }
   /** Minuten bis zum geplanten Beginn, als der Host zu früh auf „Film starten“ geklickt hat */
   const [left, setLeft] = useState(0);
   const { playback } = room;
-  const inLobby = playsInLobby(room.provider);
+  const inLobby = playsInLobby(room.provider, room.onYoutube);
 
   const start = () => send({ type: "host.start", delay: COUNTDOWN });
 
@@ -133,6 +133,19 @@ export function HostPanel({ room, startsAt, you, counting, media, send, broken }
         <p className="mt-3 text-sm text-[#f5d565]">
           Ohne Plugin kannst du den Film nur mit diesen Knöpfen anhalten und fortsetzen. Spulen geht dann nicht.
         </p>
+      )}
+      {broken && room.url && (
+        <div className="mt-4 flex flex-wrap items-center gap-4 border-t border-line pt-4">
+          <p className="min-w-52 flex-1">
+            <strong>Direkt auf YouTube schauen</strong>
+            <span className="mt-1 block text-sm text-muted">
+              Manche Videos laufen nur dort, zum Beispiel wegen einer Altersbeschränkung. Alle brauchen dafür das Plugin.
+            </span>
+          </p>
+          <button type="button" onClick={() => send({ type: "host.content", url: room.url!, onYoutube: true })} className="btn btn-primary">
+            Auf YouTube umstellen
+          </button>
+        </div>
       )}
       {(!room.url || broken) && (
         <form

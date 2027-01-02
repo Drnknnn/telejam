@@ -9,7 +9,7 @@ import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { DISCORD, startDiscordMock } from "./discord-mock.mjs";
-import { mockAmazon, mockNetflix } from "./film-mocks.mjs";
+import { mockAmazon, mockNetflix, mockYouTube } from "./film-mocks.mjs";
 import { chromiumPath } from "./chromium.mjs";
 
 const ORIGIN = "http://localhost:3000";
@@ -50,7 +50,7 @@ async function until(name, probe, timeout = 10_000, critical = false) {
 }
 
 if (await fetch(ORIGIN).then(() => true, () => false)) throw new Error("Port 3000 ist belegt. Bitte den Entwicklungsserver stoppen.");
-const NAMES = ["demo", "netflix", "prime", "spaeter", "testdaten", "discord"];
+const NAMES = ["demo", "netflix", "prime", "youtube", "spaeter", "testdaten", "discord"];
 const wanted = process.argv.slice(2).filter((a) => NAMES.includes(a));
 const chosen = wanted.length ? wanted : NAMES;
 /** Mit Discord ruhen Mikro und Webcam von TeleJam, deshalb läuft dieser Abend auf einem eigenen Server. */
@@ -109,7 +109,7 @@ async function browserFor(name, prepare, flags = []) {
   return { name, context, page, password, address };
 }
 const shot = (page, name) => page.screenshot({ path: join(SHOTS, `${name}.png`) });
-const filmPage = (who) => who.context.pages().find((p) => /\/demo\/watch\/|netflix\.com|amazon\.de|^chrome-error:/.test(p.url()));
+const filmPage = (who) => who.context.pages().find((p) => /\/demo\/watch\/|netflix\.com|amazon\.de|www\.youtube\.com|^chrome-error:/.test(p.url()));
 const film = (who) =>
   filmPage(who).evaluate(() => {
     const v = document.querySelector("video");
@@ -344,6 +344,75 @@ async function primeEvening() {
   await filmPage(guest).mouse.click(510, 400);
   await release(host);
   await until("Prime: läuft danach synchron", async () => { const d = await drift(host, guest); return (d < 0.35 && !(await film(guest)).paused && !(await film(host)).paused) || d; }, 25_000);
+}
+
+/**
+ * Ein Video mit Altersbeschränkung läuft nicht in der Lobby, sondern auf der Seite von YouTube.
+ * YOUTUBE_ECHT=1 nimmt dafür die echte Seite, dort lässt sich aber keine Werbung auslösen und nur wenig spulen.
+ */
+async function youtubeEvening() {
+  const real = Boolean(process.env.YOUTUBE_ECHT);
+  const flags = real ? [] : ["--host-resolver-rules=MAP *.youtube.com 127.0.0.1:9"];
+  const [host, guest] = await Promise.all(["Yara", "Yusuf"].map((name) => browserFor(name, (context) => mockYouTube(context, real), flags)));
+  const url = "https://www.youtube.com/watch?v=aqz-KE-bpKQ";
+  await host.page.goto(`${ORIGIN}/planen`);
+  await host.page.getByPlaceholder("Titel suchen").fill(url);
+  await until("YouTube: Hinweis beim Planen", async () => (await host.page.getByText("Dieses Video läuft nur direkt auf YouTube.").count()) === 1, 12_000, true);
+  await host.page.getByText("Sofort", { exact: true }).click();
+  await host.page.getByLabel("Titel des Jams").fill("YouTube-Abend");
+  await shot(host.page, "y1-planen");
+  await openLobby(host, guest);
+  await until("YouTube: Lobby sagt, was man braucht", async () => (await guest.page.getByText("Dieser Film läuft direkt auf YouTube.").count()) === 1);
+  check("YouTube: kein Player in der Lobby", (await guest.page.getByTestId("youtube").count()) === 0);
+  await shot(guest.page, "y2-lobby");
+  await host.page.getByRole("button", { name: "Film starten" }).click();
+  await until("YouTube: Film-Tabs offen", async () => Boolean(filmPage(host) && filmPage(guest)), 8000, true);
+  if (!real) await Promise.all([useMock(host, url), useMock(guest, url)]);
+  await until("YouTube: Countdown läuft", async () => Number(await overlay(guest, "count")) > 0, 12_000);
+  await shot(filmPage(guest), "y3-countdown");
+  const how = await Promise.all([release(host), release(guest)]);
+  console.log(`     YouTube-Start: Host ${how[0]}, Gast ${how[1]}`);
+  await until("YouTube: Film läuft bei beiden", async () => !(await film(host)).paused && !(await film(guest)).paused, 15_000, true);
+  await until("YouTube: Host führt", async () => (await status(host)).includes("Du steuerst") || (await status(host)));
+  await until("YouTube: Gleichstand", async () => { const d = await drift(host, guest); return d < 0.35 || d; }, 25_000);
+  const size = await filmPage(guest).evaluate(() => {
+    const v = document.querySelector("#movie_player video").getBoundingClientRect();
+    const top = document.elementFromPoint(300, 20);
+    return [v.left, v.top, v.width, v.height, Boolean(top?.closest("#movie_player"))].join();
+  });
+  check("YouTube: Film füllt den Platz neben der Sidebar", size === "0,0,1020,800,true", size);
+  await shot(filmPage(guest), "y4-film");
+  const userDoes = (who, what) => filmPage(who).evaluate((code) => void new Function("v", code)(document.querySelector("#movie_player video")), what);
+  await userDoes(host, "v.pause()");
+  await until("YouTube: Pause wirkt bei beiden", async () => (await film(guest)).paused, 4000);
+  await sleep(1200);
+  await userDoes(host, "v.play()");
+  await until("YouTube: Weiter wirkt bei beiden", async () => !(await film(guest)).paused, 4000);
+  await sleep(1500);
+  // Weiter vorn lädt YouTube in Testbrowsern nichts nach, auch ohne Plugin.
+  const goal = real ? 50 : 200;
+  await userDoes(host, `document.querySelector('#movie_player').seekTo(${goal}, true)`);
+  await until("YouTube: Gast springt mit", async () => (await film(guest)).t > goal - 2, 8000);
+  await until("YouTube: danach wieder Gleichstand", async () => { const d = await drift(host, guest); return d < 0.35 || d; }, 25_000);
+  if (!real) {
+    await filmPage(guest).evaluate(() => window.mock.ad(5));
+    await sleep(2500);
+    check("YouTube: Werbung beim Gast hält den Host nicht auf", !(await film(host)).paused && (await film(guest)).t < 10, (await film(guest)).t);
+    await until("YouTube: Gast holt nach der Werbung auf", async () => { const d = await drift(host, guest); return (d < 0.35 && (await status(guest)).includes("Synchron")) || d; }, 25_000);
+    await filmPage(host).evaluate(() => window.mock.ad(5));
+    await until("YouTube: Werbung beim Host lässt alle warten", async () => (await film(guest)).paused, 4000);
+    await until("YouTube: danach geht es bei beiden weiter", async () => { const d = await drift(host, guest); return (d < 0.35 && !(await film(guest)).paused && !(await film(host)).paused && (await film(host)).t > 200) || d; }, 25_000);
+    const touched = await Promise.all([host, guest].map((w) => filmPage(w).evaluate(() => window.mock.touched || window.mock.crashed)));
+    check("YouTube: in der Werbung wird nie gespult, sonst nur über den Player der Seite", !touched.includes(true));
+  }
+  await filmPage(guest).evaluate(() => history.pushState({}, "", "/watch?v=bB9zAcIEgGc"));
+  await until("YouTube: ein anderes Video im Film-Tab wird nicht mitgesteuert", async () =>
+    !(await status(guest)).includes("Synchron") && (await filmPage(guest).evaluate(() => getComputedStyle(document.body).visibility)) === "visible", 4000);
+  const other = await guest.context.newPage();
+  await other.goto("https://www.youtube.com/watch?v=bB9zAcIEgGc", { waitUntil: "domcontentloaded" });
+  await sleep(2500);
+  check("YouTube: andere Videos bleiben unberührt", !(await other.evaluate(() => document.documentElement.hasAttribute("data-flickmates"))));
+  await other.close();
 }
 
 /** Wer die Lobby vor dem Start verlässt oder erst später kommt, landet in der Lobby. Der Film öffnet sich nur per Knopf. */
@@ -653,7 +722,7 @@ async function discordEvening() {
 try {
   for (let i = 0; i < 100 && !log.includes("läuft auf"); i++) await sleep(200);
   // Einzeln starten: npm run test:e2e -- netflix
-  const evenings = { demo: demoEvening, netflix: netflixEvening, prime: primeEvening, spaeter: lateEvening, testdaten: seededEvening, discord: discordEvening };
+  const evenings = { demo: demoEvening, netflix: netflixEvening, prime: primeEvening, youtube: youtubeEvening, spaeter: lateEvening, testdaten: seededEvening, discord: discordEvening };
   const results = await Promise.allSettled(chosen.filter((name) => withDiscord || name !== "discord").map((name) => evenings[name]()));
   const broken = results.filter((r) => r.status === "rejected");
   if (broken.length) throw new Error(broken.map((r) => r.reason.message).join(" | "));

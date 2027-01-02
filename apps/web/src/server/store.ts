@@ -35,6 +35,7 @@ export const dbStore: RoomStore = {
       filmTitle: row.filmTitle ?? VIDEO_LABEL,
       provider: session.provider,
       url: session.url,
+      onYoutube: session.onYoutube,
       hostId: session.hostId,
       guests,
       ...(await loadChannel(session.hostId)),
@@ -74,10 +75,10 @@ export const dbStore: RoomStore = {
       .set({ startedAt: new Date(playback.at) })
       .where(and(eq(watchSessions.id, sessionId), isNull(watchSessions.startedAt)));
   },
-  async saveContent(sessionId, url) {
+  async saveContent(sessionId, url, onYoutube) {
     const [row] = await getDb()
       .update(watchSessions)
-      .set({ url })
+      .set({ url, onYoutube })
       .where(eq(watchSessions.id, sessionId))
       .returning({ filmId: watchSessions.filmId, provider: watchSessions.provider });
     // YouTube-Links bleiben an der Session, wir sammeln keine Videos.

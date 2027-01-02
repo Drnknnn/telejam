@@ -49,12 +49,12 @@ export async function findLinkAction(ref: unknown, rawProvider: unknown): Promis
 }
 
 /** Prüft einen eingefügten YouTube-Link. Gespeichert wird dabei nichts. */
-export async function checkVideoAction(input: string): Promise<Result<{ url: string; title: string | null }>> {
+export async function checkVideoAction(input: string): Promise<Result<{ url: string; title: string | null; onYoutube: boolean }>> {
   await requireUser();
   const link = parseFilmLink(z.string().max(2000).parse(input));
   if (link?.provider !== "youtube") return fail("Das ist kein Link zu einem YouTube-Video.");
-  const { title, problem } = await checkVideo(link.url);
-  return problem ? fail(problem) : { ok: true, url: link.url, title };
+  const { title, problem, onYoutube = false } = await checkVideo(link.url);
+  return problem && !onYoutube ? fail(problem) : { ok: true, url: link.url, title, onYoutube };
 }
 
 const newSession = z.object({
@@ -62,6 +62,8 @@ const newSession = z.object({
   film: filmRef.nullable(),
   provider,
   url: z.string().max(2000),
+  /** Der Player im Browser des Hosts hat gemeldet, dass das Video nur auf YouTube läuft. */
+  onYoutube: z.boolean().default(false),
   title: z.string().trim().min(3, "Der Titel braucht mindestens 3 Zeichen.").max(80),
   description: z.string().trim().max(1000),
   startsAt: z.iso.datetime(),
@@ -81,6 +83,7 @@ export async function createSessionAction(input: unknown): Promise<Result<{ id: 
   if (!film && (data.film || data.provider !== "youtube")) return fail("Bitte wähle einen Film aus der Suche.");
 
   let url: string | null = null;
+  let onYoutube = false;
   if (film && data.provider === "demo") {
     if (!demoEnabled()) return fail("Der Demo-Player ist hier nicht verfügbar.");
     url = `${appUrl()}/demo/watch/${film.id}`;
@@ -89,8 +92,9 @@ export async function createSessionAction(input: unknown): Promise<Result<{ id: 
     if (link?.provider !== data.provider) return fail("Dieser Link gehört nicht zu einem Film beim gewählten Dienst.");
     url = link.url;
     if (link.provider === "youtube") {
-      const { problem } = await checkVideo(url);
-      if (problem) return fail(problem);
+      const check = await checkVideo(url);
+      if (check.problem && !check.onYoutube) return fail(check.problem);
+      onYoutube = data.onYoutube || Boolean(check.onYoutube);
     } else if (film && url !== (await findLink(film, data.provider))) await saveLink(film.id, data.provider, url, "host");
   } else if (data.provider === "youtube") {
     return fail("Bitte füge den YouTube-Link ein.");
@@ -105,6 +109,7 @@ export async function createSessionAction(input: unknown): Promise<Result<{ id: 
     filmId: film?.id ?? null,
     provider: data.provider,
     url,
+    onYoutube,
     title: data.title,
     description: data.description || null,
     startsAt,

@@ -1,7 +1,7 @@
 "use client";
 
 import { PROVIDER_NAMES, parseFilmLink, playsInLobby, type Provider } from "@flickmates/shared";
-import { ChevronDown, ExternalLink, Loader2, Search, X } from "lucide-react";
+import { ChevronDown, ExternalLink, Info, Loader2, Search, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { checkVideoAction, createSessionAction, findLinkAction, searchFilmsAction, setCountryAction } from "@/app/actions";
@@ -12,6 +12,7 @@ import { JUST_CREATED } from "@/lib/share";
 import { MAX_TAGS } from "@/lib/tags";
 import { VIDEO_LABEL, videoCover } from "@/lib/video";
 import type { FilmHit } from "@/server/films";
+import { EmbedCheck } from "./embed-check";
 import { FilmArt } from "./film-art";
 import { FilmAssign } from "./film-assign";
 import { FilmHitButton, ProviderDialog } from "./film-hit";
@@ -47,7 +48,9 @@ export function CreateForm({ demo, initialCountry, initialFilm, countries, choic
   /** Eingeschaltete Dienste. Nur was dort läuft, lässt sich wählen. */
   const [active, setActive] = useState<Provider[]>(["netflix", "prime"]);
   /** Eingefügtes YouTube-Video. Der Host kann ihm einen Film zuordnen, er steht dann in film. */
-  const [video, setVideo] = useState<{ url: string; title: string | null } | null>(null);
+  const [video, setVideo] = useState<{ url: string; title: string | null; onYoutube: boolean } | null>(null);
+  /** Ergebnis des Players für ein YouTube-Video */
+  const [checked, setChecked] = useState<{ id: string; onYoutube: boolean } | null>(null);
   const [assigning, setAssigning] = useState(false);
   const [videoProblem, setVideoProblem] = useState("");
   const [title, setTitle] = useState("");
@@ -123,6 +126,11 @@ export function CreateForm({ demo, initialCountry, initialFilm, countries, choic
     };
   }, [film, provider]);
 
+  const youtubeLink = video?.url ?? (provider === "youtube" ? url : "");
+  const youtubeId = (youtubeLink && parseFilmLink(youtubeLink)?.provider === "youtube" && parseFilmLink(youtubeLink)?.contentId) || null;
+  const checking = youtubeId !== null && !video?.onYoutube && checked?.id !== youtubeId;
+  const onYoutube = youtubeId !== null && (Boolean(video?.onYoutube) || (checked?.id === youtubeId && checked.onYoutube));
+
   const wrongLink = Boolean(url) && parseFilmLink(url)?.provider !== provider;
 
   async function changeCountry(code: string) {
@@ -191,6 +199,7 @@ export function CreateForm({ demo, initialCountry, initialFilm, countries, choic
       film: film && { tmdbId: film.tmdbId, filmId: film.filmId },
       provider: video ? "youtube" : provider,
       url: video?.url ?? url,
+      onYoutube,
       title,
       description: form.get("description"),
       startsAt: startsAt.toISOString(),
@@ -380,6 +389,22 @@ export function CreateForm({ demo, initialCountry, initialFilm, countries, choic
             </div>
           )}
 
+          {checking && <EmbedCheck key={youtubeId} video={youtubeId} onResult={(onYoutube) => setChecked({ id: youtubeId, onYoutube })} />}
+          {onYoutube && (
+            <div role="status" className="mt-5 flex items-start gap-3 rounded-xl bg-panel p-4">
+              <Info aria-hidden className="mt-0.5 size-5 shrink-0 text-lilac" />
+              <div>
+                <p>
+                  <strong>Dieses Video läuft nur direkt auf YouTube.</strong> Meist liegt das an einer Altersbeschränkung.
+                </p>
+                <p className="mt-1 text-muted">
+                  Zum Start öffnet das Plugin YouTube bei allen, mit dem Chat daneben. Jeder braucht dafür einen Computer mit dem TeleJam-Plugin
+                  und bei einer Altersbeschränkung ein YouTube-Konto mit bestätigtem Alter.
+                </p>
+              </div>
+            </div>
+          )}
+
           <div className="mt-8 divide-y divide-line border-y border-line">
             <div className={row}>
               <label htmlFor="title" className={label}>
@@ -473,8 +498,8 @@ export function CreateForm({ demo, initialCountry, initialFilm, countries, choic
         </p>
       )}
       {chosen && (
-        <button disabled={busy || wrongLink} className="btn btn-primary mt-8 px-6 py-3 text-base">
-          {busy && <Loader2 className="size-4 animate-spin" />}
+        <button disabled={busy || wrongLink || checking} className="btn btn-primary mt-8 px-6 py-3 text-base">
+          {(busy || checking) && <Loader2 className="size-4 animate-spin" />}
           {when === "now" ? "Lobby öffnen" : "Jam planen"}
         </button>
       )}

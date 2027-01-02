@@ -7,7 +7,7 @@ import type { FilmHit } from "@/server/films";
 import { titleGuesses } from "@/lib/video-title";
 import { FilmAssign } from "../film-assign";
 import { PlaylistImport } from "./playlist-import";
-import { VideoPreview } from "./video-preview";
+import { ONLY_ON_YOUTUBE, VideoPreview } from "./video-preview";
 
 export interface NewFilm {
   video: string;
@@ -48,6 +48,7 @@ export function AddFilm({ taken, onAdd }: Props) {
     start(async () => {
       const result = await checkVideoAction(link).catch(() => ({ ok: false, error: "Das Video ließ sich nicht prüfen." }) as const);
       if (!result.ok) return setError(result.error);
+      if (result.onYoutube) return setError(ONLY_ON_YOUTUBE);
       const id = parseFilmLink(result.url)!.contentId;
       if (taken.includes(id)) return setError("Dieses Video steht schon im Programm.");
       setSeconds(0);
@@ -100,10 +101,15 @@ export function AddFilm({ taken, onAdd }: Props) {
   return (
     <div className="rounded-xl bg-panel p-4 sm:p-5">
       <div className="grid gap-5 md:grid-cols-2">
-        <VideoPreview video={video.id} onLength={setSeconds} />
+        <VideoPreview video={video.id} onLength={setSeconds} onProblem={setError} />
         <div className="min-w-0">
           <p className="font-semibold break-words">{video.title || "Video ohne Titel"}</p>
-          <p className="mt-1 text-sm text-muted">{seconds ? `${Math.round(seconds / 60)} Minuten` : "Länge wird ermittelt. Falls das dauert, starte das Video kurz."}</p>
+          {error && (
+            <p role="alert" className="mt-1 text-sm text-[#ff9ca1]">
+              {error}
+            </p>
+          )}
+          <p hidden={Boolean(error)} className="mt-1 text-sm text-muted">{seconds ? `${Math.round(seconds / 60)} Minuten` : "Länge wird ermittelt. Falls das dauert, starte das Video kurz."}</p>
           {hit && (
             <p className="mt-4">
               Film: <strong>{hit.title}</strong> <span className="text-muted">{hit.year}</span>{" "}
@@ -125,7 +131,7 @@ export function AddFilm({ taken, onAdd }: Props) {
           </div>
         </div>
       </div>
-      {!hit && <FilmAssign key={video.id} initial={titleGuesses(video.title)[0]} onPick={setHit} onClose={reset} />}
+      {!hit && !error && <FilmAssign key={video.id} initial={titleGuesses(video.title)[0]} onPick={setHit} onClose={reset} />}
     </div>
   );
 }

@@ -16,6 +16,9 @@ export interface YouTubeApi {
   destroy(): void;
 }
 
+/** Fehlernummern des Players für Videos, die nur auf der Seite von YouTube laufen dürfen, etwa wegen einer Altersbeschränkung */
+export const onlyOnYoutube = (code: number) => code === 101 || code === 150;
+
 const UNSTARTED = -1;
 const ENDED = 0;
 const PLAYING = 1;

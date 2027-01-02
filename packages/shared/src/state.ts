@@ -75,7 +75,7 @@ export function reduceRoom(state: RoomState, message: ServerMessage): RoomState 
     case "playback":
       return { ...state, room: { ...room, playback: message.playback } };
     case "content":
-      return { ...state, room: { ...room, url: message.url, filmTitle: message.filmTitle ?? room.filmTitle, title: message.title ?? room.title } };
+      return { ...state, room: { ...room, url: message.url, onYoutube: message.onYoutube ?? false, filmTitle: message.filmTitle ?? room.filmTitle, title: message.title ?? room.title } };
     case "live":
       return { ...state, room: { ...room, live: message.live } };
     case "discord":

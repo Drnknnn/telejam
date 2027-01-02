@@ -233,6 +233,7 @@ export const demoRooms = () =>
       id: watchSessions.id,
       hostId: watchSessions.hostId,
       provider: watchSessions.provider,
+      onYoutube: watchSessions.onYoutube,
       startsAt: watchSessions.startsAt,
       startedAt: watchSessions.startedAt,
       runtime: films.runtime,

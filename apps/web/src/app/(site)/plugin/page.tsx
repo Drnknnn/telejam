@@ -95,7 +95,7 @@ export default function Page() {
 
       <h2 className="display mt-12 mb-4 text-4xl">Was es darf</h2>
       <p className="max-w-2xl leading-relaxed text-muted">
-        Das Plugin läuft nur auf Netflix, Amazon mit Prime Video und TeleJam. Deine Anmeldung dort liest es nicht aus.
+        Das Plugin läuft nur auf Netflix, Amazon mit Prime Video, YouTube und TeleJam. Auf YouTube greift es nur beim Film eures Jams ein. Deine Anmeldung dort liest es nicht aus.
         Übertragen werden dein Player-Status, Chat und Reaktionen. Als Host zusätzlich die Stelle im Film und, falls er
         noch fehlt, der Link zum Film.
       </p>

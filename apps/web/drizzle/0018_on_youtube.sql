@@ -1,0 +1,1 @@
+ALTER TABLE "watch_sessions" ADD COLUMN "on_youtube" boolean DEFAULT false NOT NULL;

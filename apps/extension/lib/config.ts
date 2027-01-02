@@ -17,4 +17,6 @@ export const PRIME = [
   "https://www.amazon.co.jp/*",
 ];
 export const DEMO = [appPages(import.meta.env?.BROWSER, "/demo/*")];
-export const FILM_SITES = [...NETFLIX, ...PRIME];
+/** Nur für Videos, die YouTube nicht in der Lobby abspielen lässt. */
+export const YOUTUBE = ["https://www.youtube.com/*"];
+export const FILM_SITES = [...NETFLIX, ...PRIME, ...YOUTUBE];

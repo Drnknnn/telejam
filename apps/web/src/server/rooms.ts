@@ -37,6 +37,7 @@ export interface RoomSeed {
   filmTitle: string;
   provider: Provider;
   url: string | null;
+  onYoutube?: boolean;
   hostId: string;
   mods: string[];
   /** Team von TeleJam, nach Kennung */
@@ -70,7 +71,7 @@ export interface RoomStore {
   card(hostId: string, sessionId: string, userId: string, withHistory: boolean): Promise<UserCard | null>;
   isFollower(hostId: string, userId: string): Promise<boolean>;
   savePlayback(sessionId: string, playback: Playback): Promise<void>;
-  saveContent(sessionId: string, url: string): Promise<void>;
+  saveContent(sessionId: string, url: string, onYoutube: boolean): Promise<void>;
   saveGuests(sessionId: string, userIds: string[]): Promise<void>;
   end(sessionId: string): Promise<void>;
 }
@@ -148,6 +149,7 @@ export class Room {
   private timer: NodeJS.Timeout | undefined;
   private crowdTimer: NodeJS.Timeout | undefined;
   private url: string | null;
+  private onYoutube: boolean;
 
   constructor(
     private seed: RoomSeed,
@@ -161,6 +163,7 @@ export class Room {
     this.playback = seed.playback ?? IDLE;
     this.messages = seed.messages.slice(-MESSAGE_HISTORY);
     this.url = seed.url;
+    this.onYoutube = Boolean(seed.onYoutube);
     this.mods = new Set(seed.mods);
     this.staff = seed.staff ?? {};
     this.guests = new Map(seed.guests.map((g) => [g.id, { ...g, asked: false }]));
@@ -180,7 +183,7 @@ export class Room {
 
   /** Hier läuft der Film, von hier führt der Host. */
   private get playerClient(): ClientKind {
-    return playsInLobby(this.seed.provider) ? "web" : "ext";
+    return playsInLobby(this.seed.provider, this.onYoutube) ? "web" : "ext";
   }
 
   get size() {
@@ -217,6 +220,7 @@ export class Room {
         filmTitle: this.seed.filmTitle,
         provider: this.seed.provider,
         url: this.url,
+        onYoutube: this.onYoutube,
         hostId: this.seed.hostId,
         mods: [...this.mods],
         staff: this.staff,
@@ -405,10 +409,12 @@ export class Room {
 
       case "host.content": {
         const link = parseFilmLink(message.url);
-        if (!link || link.provider !== this.seed.provider || link.url === this.url) return;
+        const onYoutube = link?.provider === "youtube" && Boolean(message.onYoutube);
+        if (!link || link.provider !== this.seed.provider || (link.url === this.url && onYoutube === this.onYoutube)) return;
         this.url = link.url;
-        this.broadcast({ type: "content", url: link.url });
-        return this.store.saveContent(this.seed.sessionId, link.url);
+        this.onYoutube = onYoutube;
+        this.broadcast({ type: "content", url: link.url, onYoutube });
+        return this.store.saveContent(this.seed.sessionId, link.url, onYoutube);
       }
 
       case "host.live":

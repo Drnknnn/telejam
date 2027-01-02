@@ -47,10 +47,10 @@ export function Lobby({ sessionId, provider, startsAt, description, tags, isPriv
   const router = useRouter();
   const handle = useRoom(sessionId);
   const { state, token, send, serverNow } = handle;
-  /** Der Film läuft hier auf der Seite, das Plugin hat nichts zu tun. */
-  const inLobby = playsInLobby(provider);
-  const plugin = usePlugin(inLobby ? undefined : sessionId, token);
   const { room } = state;
+  /** Der Film läuft hier auf der Seite, das Plugin hat nichts zu tun. */
+  const inLobby = playsInLobby(provider, room?.onYoutube);
+  const plugin = usePlugin(inLobby ? undefined : sessionId, token);
   const me = room?.members.find((m) => m.id === state.you);
   const host = room?.members.find((m) => m.isHost);
   const isHost = Boolean(room && room.hostId === state.you);
@@ -65,8 +65,8 @@ export function Lobby({ sessionId, provider, startsAt, description, tags, isPriv
   /** Nur bei Filmen, die hier auf der Seite laufen: „cinema“ füllt mit Film und Sidebar das Fenster, wie das Plugin. */
   const [filmView, setFilmView] = useState<"closed" | "cinema" | "lobby">("closed");
   const youtube = useYouTube(handle, inLobby && filmView !== "closed", isHost);
-  const cinema = filmView === "cinema" && Boolean(room?.playback.started) && !youtube.broken;
-  const showPlayer = filmView !== "closed" && Boolean(room?.playback.started) && count === 0;
+  const cinema = inLobby && filmView === "cinema" && Boolean(room?.playback.started) && !youtube.broken;
+  const showPlayer = inLobby && filmView !== "closed" && Boolean(room?.playback.started) && count === 0;
   const [sidebarWanted, setSidebarWanted] = useState(true);
   const sidebar = !cinema || sidebarWanted || youtube.player === "blocked" || Boolean(room?.guests.some((g) => g.id === state.you && g.asked));
   const sound = useHostSound();
@@ -205,7 +205,7 @@ export function Lobby({ sessionId, provider, startsAt, description, tags, isPriv
           {inLobby && youtube.broken ? (
             <p role="alert" className="rounded-xl bg-panel p-4 text-[#f5d565]">
               Dieses Video lässt sich hier nicht abspielen.{" "}
-              {isHost ? "Füge unten einen anderen YouTube-Link ein." : room.auto ? "Vielleicht fehlt es in deinem Land. Danach läuft der nächste Film." : "Der Host kann ein anderes Video wählen."}
+              {isHost ? "Stell unten auf YouTube um oder füge einen anderen Link ein." : room.auto ? "Vielleicht fehlt es in deinem Land. Danach läuft der nächste Film." : "Der Host kann ein anderes Video wählen."}
             </p>
           ) : (
             showPlayer &&
@@ -222,6 +222,7 @@ export function Lobby({ sessionId, provider, startsAt, description, tags, isPriv
             )
           )}
 
+          {room.onYoutube && !filmTabOpen && room.url && <YoutubeOnly url={room.url} />}
           {availability}
 
           {isHost && isPrivate && (
@@ -355,6 +356,24 @@ export function Lobby({ sessionId, provider, startsAt, description, tags, isPriv
           <ReactionBar ban={room.ban} send={send} disabled={state.connection !== "open"} />
         </div>
       </aside>
+    </div>
+  );
+}
+
+/** YouTube zeigt das Video nur auf der eigenen Seite. Ob es dort läuft, findet man besser vor dem Start heraus. */
+function YoutubeOnly({ url }: { url: string }) {
+  return (
+    <div className="flex flex-wrap items-center gap-4 rounded-xl bg-panel p-4">
+      <p className="min-w-52 flex-1">
+        <strong>Dieser Film läuft direkt auf YouTube.</strong>{" "}
+        <span className="text-muted">
+          Oft liegt das an einer Altersbeschränkung. Dann musst du dort angemeldet sein und dein Alter bestätigt haben. Am Handy läuft er nicht
+          synchron.
+        </span>
+      </p>
+      <a href={url} target="_blank" rel="noreferrer" className="btn btn-quiet">
+        <ExternalLink className="size-4" /> Auf YouTube prüfen
+      </a>
     </div>
   );
 }

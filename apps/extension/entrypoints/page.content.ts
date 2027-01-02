@@ -18,6 +18,13 @@ export default defineContentScript({
     window.addEventListener("flickmates:seek", (event) => {
       const ms = (event as CustomEvent<unknown>).detail;
       if (typeof ms !== "number" || !Number.isFinite(ms) || ms < 0) return;
+      if (location.hostname === "www.youtube.com") {
+        // Derselbe Weg, den auch die Zeitleiste von YouTube nimmt.
+        const player = document.querySelector<HTMLElement & { seekTo?(seconds: number, allowSeekAhead: boolean): void }>("#movie_player");
+        if (player?.seekTo) player.seekTo(ms / 1000, true);
+        else console.warn("[TeleJam] YouTube-Player nicht gefunden");
+        return;
+      }
       const { netflix } = window as unknown as {
         netflix?: { appContext?: { state?: { playerApp?: { getAPI?(): { videoPlayer?: NetflixPlayers } } } } };
       };

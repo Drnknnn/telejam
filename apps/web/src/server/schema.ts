@@ -152,6 +152,8 @@ export const watchSessions = pgTable(
     filmId: integer("film_id").references(() => films.id),
     provider: text("provider").$type<Provider>().notNull(),
     url: text("url"),
+    /** YouTube erlaubt das Video nur auf der eigenen Seite. Es öffnet sich dann mit dem Plugin statt in der Lobby. */
+    onYoutube: boolean("on_youtube").default(false).notNull(),
     title: text("title").notNull(),
     description: text("description"),
     tags: text("tags").array().default([]).notNull(),

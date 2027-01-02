@@ -7,6 +7,7 @@ import { createRoot } from "react-dom/client";
 import { APP_ORIGIN } from "@/lib/config";
 import { useBackground } from "@/lib/use-background";
 
+const YOUTUBE_LOADING = "Der Film ist noch nicht da. Fragt YouTube nach deinem Alter, melde dich dort an";
 const STATUS: Record<PlayerState, string> = {
   none: "Kein Film geöffnet",
   loading: "Der Film ist noch nicht da. Melde dich beim Dienst an, falls nötig",
@@ -102,7 +103,7 @@ function Room() {
             <div className="flex items-center gap-2 border-b border-line px-3 py-2 text-xs text-muted">
               <span className="flex-1">
                 <span role="status" data-testid="sync-status">
-                  {!sync.connected ? "Verbindung unterbrochen …" : isHost && player === "synced" ? "Du steuerst den Film für alle" : STATUS[player]}
+                  {!sync.connected ? "Verbindung unterbrochen …" : isHost && player === "synced" ? "Du steuerst den Film für alle" : player === "loading" && room.provider === "youtube" ? YOUTUBE_LOADING : STATUS[player]}
                 </span>
                 {!isHost && <HostTime playback={room.playback} serverNow={serverNow} prefix={player === "synced" ? " · " : " · Host bei "} />}
               </span>

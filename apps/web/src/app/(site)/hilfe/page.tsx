@@ -31,6 +31,7 @@ export default function Page() {
   const needs = [
     { what: "Kostenpflichtiger Streamingdienst", abo: "ja", plugin: "ja", discord: voice },
     { what: "YouTube", abo: null, plugin: null, discord: voice },
+    { what: "YouTube mit Altersbeschränkung", abo: null, plugin: "ja", discord: voice },
     ...(channels ? [{ what: "TeleJam-Channels", abo: null, plugin: null, discord: null }] : []),
   ];
 
@@ -59,7 +60,7 @@ export default function Page() {
         },
         {
           q: "Geht das auch am Handy?",
-          a: "Jams über YouTube kannst du am Handy schauen. Für kostenpflichtige Streamingdienste brauchst du einen Computer, weil das Plugin am Handy nicht läuft. Jams planen und chatten geht überall.",
+          a: "Jams über YouTube kannst du am Handy schauen. Für kostenpflichtige Streamingdienste und YouTube-Videos mit Altersbeschränkung brauchst du einen Computer, weil das Plugin am Handy nicht läuft. Jams planen und chatten geht überall.",
         },
         ...(channels
           ? [
@@ -79,7 +80,7 @@ export default function Page() {
           q: "Wann brauche ich es?",
           a: (
             <>
-              Nur für kostenpflichtige Streamingdienste. Du installierst es einmal, danach läuft es automatisch.{" "}
+              Für kostenpflichtige Streamingdienste und für YouTube-Videos mit Altersbeschränkung. Du installierst es einmal, danach läuft es automatisch.{" "}
               <Link href="/plugin" className={link}>
                 Zum Plugin
               </Link>
@@ -90,7 +91,7 @@ export default function Page() {
         { q: "In welchen Browsern läuft es?", a: "In Chrome, Edge, Brave, Opera und Firefox am Computer." },
         {
           q: "Sieht es mein Passwort oder was ich sonst schaue?",
-          a: "Nein. Es läuft nur auf Netflix, Amazon (wegen Prime Video) und TeleJam und liest dort keine Zugangsdaten aus. Übertragen wird nur, was im Jam passiert, zum Beispiel ob dein Film gerade läuft.",
+          a: "Nein. Es läuft nur auf Netflix, Amazon (wegen Prime Video), YouTube und TeleJam. Auf YouTube greift es nur beim Film eures Jams ein. Es liest dort keine Zugangsdaten aus. Übertragen wird nur, was im Jam passiert, zum Beispiel ob dein Film gerade läuft.",
         },
         { q: "Was passiert, wenn ich selbst pausiere?", a: "Dann hält nur dein Film an, bei den anderen läuft er weiter. Mit „Aufholen“ springst du wieder zur Stelle des Hosts." },
       ],
@@ -145,6 +146,10 @@ export default function Page() {
       title: "Probleme lösen",
       questions: [
         { q: "Mein Film läuft nicht synchron.", a: "Kleine Abweichungen gleicht TeleJam automatisch aus. Bei größeren klick auf „Aufholen“." },
+        {
+          q: "Mein YouTube-Video läuft nicht in der Lobby.",
+          a: "Manche Videos darf man nur direkt auf YouTube ansehen, meist wegen einer Altersbeschränkung. Der Host bekommt dann beim Planen einen Hinweis. Zum Start öffnet das Plugin YouTube, mit dem Chat daneben. Bei einer Altersbeschränkung musst du auf YouTube angemeldet sein und dein Alter bestätigt haben.",
+        },
         { q: "Der Film startet ohne Ton.", a: "Manche Browser spielen Ton erst ab, wenn du einmal auf die Seite geklickt hast. Klick dann im Countdown auf „Ton freigeben“." },
         {
           q: "TeleJam erkennt mein Plugin nicht.",

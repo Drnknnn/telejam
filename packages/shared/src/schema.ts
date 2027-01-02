@@ -42,7 +42,7 @@ export const clientMessage = z.discriminatedUnion("type", [
     beat: z.boolean().optional(),
   }),
   z.object({ type: z.literal("host.control"), playing: z.boolean() }),
-  z.object({ type: z.literal("host.content"), url: z.string().max(2000) }),
+  z.object({ type: z.literal("host.content"), url: z.string().max(2000), onYoutube: z.boolean().optional() }),
   z.object({ type: z.literal("host.live"), audio: z.boolean(), video: z.boolean() }),
   z.object({ type: z.literal("host.end") }),
   z.object({ type: z.literal("rtc.want") }),

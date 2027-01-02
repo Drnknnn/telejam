@@ -236,7 +236,7 @@ export default defineBackground(() => {
         info.url = message.url;
         const { room, you } = state;
         // Fehlt der Link noch, liefert ihn der Host, indem er den Film einfach öffnet.
-        if (message.watching && room && !room.url && room.hostId === you)
+        if (message.watching && room && !room.url && room.hostId === you && parseFilmLink(message.url)?.provider === room.provider)
           socket?.send({ type: "host.content", url: message.url });
         return adopt();
       }

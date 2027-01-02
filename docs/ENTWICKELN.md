@@ -51,7 +51,7 @@ npm test
 npm run typecheck
 ```
 
-Die Testabende spielen ganze Filmabende mit mehreren Browsern durch. Netflix, Prime Video und Discord sind dabei nachgebaut. Port 3000 muss frei sein.
+Die Testabende spielen ganze Filmabende mit mehreren Browsern durch. Netflix, Prime Video, YouTube und Discord sind dabei nachgebaut. Port 3000 muss frei sein.
 
 ```sh
 npx playwright-core install chromium    # einmalig

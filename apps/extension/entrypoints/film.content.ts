@@ -3,14 +3,16 @@ import {
   parseFilmLink,
   reduceRoom,
   SyncController,
+  type FilmPlayer,
   type PlayerState,
   type RoomState,
   type ServerMessage,
+  type SyncMedia,
 } from "@flickmates/shared";
 import { DEMO, FILM_SITES } from "@/lib/config";
 import type { FromBackground, ToBackground } from "@/lib/messages";
 import { Overlay } from "@/lib/overlay";
-import { filmPlayer } from "@/lib/player";
+import { filmPlayer, isYouTube, type PagePlayer } from "@/lib/player";
 
 const SIDEBAR = 340;
 const HANDLE = 36;
@@ -20,21 +22,21 @@ export default defineContentScript({
   runAt: "document_idle",
   main(ctx) {
     const player = filmPlayer(location.hostname);
-    let port: ReturnType<typeof browser.runtime.connect>;
+    let port: ReturnType<typeof browser.runtime.connect> | undefined;
     let attached: Attachment | null = null;
     let place = "";
 
     const post = (message: ToBackground) => {
       try {
-        port.postMessage(message);
+        port?.postMessage(message);
       } catch {
         // Der Hintergrund startet gerade neu. onDisconnect verbindet wieder.
       }
     };
 
     const reportPlace = () => {
-      const isNetflix = location.hostname.endsWith("netflix.com");
-      const watching = Boolean(player.video()) && (!isNetflix || location.pathname.startsWith("/watch"));
+      if (!port) return;
+      const watching = player.watching();
       const next = `${location.href}|${watching}`;
       if (next === place) return;
       place = next;
@@ -44,7 +46,8 @@ export default defineContentScript({
     const connect = () => {
       port = browser.runtime.connect({ name: "film" });
       place = "";
-      port.onMessage.addListener((message: FromBackground) => {
+      const current = port;
+      current.onMessage.addListener((message: FromBackground) => {
         if (message.kind === "state" && message.attached) {
           attached ??= new Attachment(player, post);
           attached.setState(message.state, message.offset);
@@ -53,13 +56,25 @@ export default defineContentScript({
           attached = null;
         } else attached?.receive(message);
       });
-      port.onDisconnect.addListener(() => {
-        if (ctx.isValid) ctx.setTimeout(connect, 500);
+      current.onDisconnect.addListener(() => {
+        port = undefined;
+        if (ctx.isValid) ctx.setTimeout(start, 500);
       });
       reportPlace();
     };
 
-    connect();
+    /** Auf YouTube schaut man meist ohne TeleJam. Ohne offenen Jam bleibt das Plugin dort deshalb ganz still. */
+    const start = async () => {
+      if (!isYouTube(location.hostname) || (await browser.storage.local.get("joined")).joined) return port || connect();
+      const wait = (changes: Record<string, { newValue?: unknown }>) => {
+        if (!changes.joined?.newValue) return;
+        browser.storage.local.onChanged.removeListener(wait);
+        void start();
+      };
+      browser.storage.local.onChanged.addListener(wait);
+    };
+
+    void start();
     ctx.setInterval(reportPlace, 1000);
     ctx.onInvalidated(() => attached?.destroy());
   },
@@ -69,7 +84,7 @@ export default defineContentScript({
 class Attachment {
   private state: RoomState | null = null;
   private offset = 0;
-  private controller: SyncController<HTMLVideoElement> | null = null;
+  private controller: SyncController<SyncMedia> | null = null;
   private overlay = new Overlay();
   private frame = document.createElement("iframe");
   private style = document.createElement("style");
@@ -79,7 +94,7 @@ class Attachment {
   private timer: ReturnType<typeof setInterval>;
 
   constructor(
-    private player: ReturnType<typeof filmPlayer>,
+    private player: PagePlayer,
     private post: (message: ToBackground) => void,
   ) {
     this.frame.src = browser.runtime.getURL("/room.html");
@@ -96,7 +111,8 @@ class Attachment {
     this.offset = offset;
     if (state.over) return this.release();
     if (!state.room) return;
-    this.controller ??= new SyncController(this.guarded(), state.room.hostId === state.you, {
+    this.player.setHost(state.room.hostId === state.you);
+    this.controller ??= new SyncController<SyncMedia>(this.guarded(), state.room.hostId === state.you, {
       serverNow: () => this.serverNow(),
       report: (playing, position, beat) =>
         this.post({ kind: "send", message: { type: "host.playback", playing, position, at: this.serverNow(), beat } }),
@@ -117,6 +133,7 @@ class Attachment {
   destroy() {
     clearInterval(this.timer);
     this.release();
+    this.player.destroy();
     this.overlay.destroy();
     this.frame.remove();
     this.style.remove();
@@ -141,7 +158,7 @@ class Attachment {
   }
 
   /** Startet der Dienst danach den nächsten Titel, darf der nicht mitgesteuert werden. */
-  private guarded(): ReturnType<typeof filmPlayer> {
+  private guarded(): FilmPlayer<SyncMedia> {
     return {
       seek: this.player.seek,
       video: () => {
@@ -182,8 +199,10 @@ class Attachment {
       this.overlay.side(width);
     }
     // transform macht body zum Bezugsrahmen für position:fixed, dadurch rückt auch der Player zur Seite.
-    const page = this.player.video()
-      ? `body{width:calc(100vw - ${width}px)!important;height:100vh!important;min-width:0!important;margin:0!important;overflow:hidden!important;transform:translate(0)!important}`
+    // Klickt jemand auf YouTube ein anderes Video an, soll die Seite dort wieder normal aussehen.
+    const other = this.player.css && this.filmId && parseFilmLink(location.href)?.contentId !== this.filmId;
+    const page = this.player.watching() && !other
+      ? `body{width:calc(100vw - ${width}px)!important;height:100vh!important;min-width:0!important;margin:0!important;overflow:hidden!important;transform:translate(0)!important}${this.player.css}`
       : "";
     if (this.style.textContent !== page) this.style.textContent = page;
   }
