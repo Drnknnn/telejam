@@ -102,7 +102,7 @@ function Room() {
             <div className="flex items-center gap-2 border-b border-line px-3 py-2 text-xs text-muted">
               <span className="flex-1">
                 <span role="status" data-testid="sync-status">
-                  {!sync.connected ? "Verbindung unterbrochen …" : isHost && player === "synced" ? "Du führst. Alle jammen mit" : STATUS[player]}
+                  {!sync.connected ? "Verbindung unterbrochen …" : isHost && player === "synced" ? "Du steuerst den Film für alle" : STATUS[player]}
                 </span>
                 {!isHost && <HostTime playback={room.playback} serverNow={serverNow} prefix={player === "synced" ? " · " : " · Host bei "} />}
               </span>

@@ -8,7 +8,7 @@ export function DiscordAccount({ name }: { name: string | null }) {
       <p className="mt-1.5 text-sm text-muted">
         {name ? (
           <>
-            Verbunden mit <strong className="text-text">{name}</strong>. Warte bei Discord im Foyer, dann bringt dich TeleJam in den Raum zu deinem Jam.
+            Verbunden mit <strong className="text-text">{name}</strong>. Geh in Discord in den Sprachkanal „Foyer“, dann verschiebt dich unser Bot in den Raum deines Jams.
           </>
         ) : (
           "Sprich oder hör über Discord. Mit dem Verbinden trittst du auch unserem Discord-Server bei."

@@ -83,7 +83,7 @@ export function ShareButton({ sessionId, film, isPrivate, className = "btn-quiet
           <div className="flex items-start justify-between gap-4">
             <div>
               <h2 id="share-title" className="display text-3xl">
-                {created ? "Dein Jam steht" : "Jam teilen"}
+                {created ? "Dein Jam ist angelegt" : "Jam teilen"}
               </h2>
               <p className="mt-2 text-sm text-muted">
                 {isPrivate

@@ -48,17 +48,17 @@ export default function Page() {
       <h2 className="display mt-14 text-4xl">So kannst du helfen</h2>
       <ul className="mt-3 divide-y divide-line border-b border-line">
         <Way icon={Bug} title="Fehler melden, Ideen vorschlagen" href={`${source}/issues/new/choose`} action="Neuen Eintrag öffnen">
-          Hakt ein Film, oder fehlt dir etwas? Schreib kurz auf, was du gemacht hast, was passiert ist und welchen Browser du nutzt.
+          Funktioniert etwas nicht, oder fehlt dir eine Funktion? Schreib kurz auf, was du gemacht hast, was passiert ist und welchen Browser du nutzt.
         </Way>
         <Way icon={Code} title="Code beitragen" href={`${source}/blob/main/CONTRIBUTING.md`} action="Anleitung lesen">
           Das Projekt ist in TypeScript geschrieben und läuft nach drei Befehlen auf deinem Rechner, ohne Konto bei Clerk, Discord oder
           Netflix. Aufgaben für den Einstieg heißen „good first issue“.
         </Way>
         <Way icon={Languages} title="Übersetzen" href={`${source}/issues`} action="Auf GitHub absprechen">
-          TeleJam gibt es bisher nur auf Deutsch. Für Englisch und weitere Sprachen suchen wir Leute, die mit anpacken.
+          TeleJam gibt es bisher nur auf Deutsch. Für Englisch und weitere Sprachen suchen wir noch Leute.
         </Way>
         <Way icon={Clapperboard} title="Einen Jam hosten" href="/planen" action="Jam planen">
-          TeleJam lebt von Leuten, die Filme zeigen. Such dir einen aus, setz eine Uhrzeit und lad deine Freunde ein.
+          Je mehr Leute Filme zeigen, desto mehr ist hier los. Such dir einen Film aus, leg eine Uhrzeit fest und lade deine Freunde ein.
         </Way>
       </ul>
 

@@ -49,7 +49,7 @@ export function Welcome({ name, films, jams, joined }: Props) {
           </button>
         </div>
         <p className="mt-3 text-muted">
-          Ein Jam ist ein Filmabend mit Host: Bei allen läuft derselbe Film zur selben Zeit, mit Chat daneben. Womit fängst du an?
+          Ein Jam ist ein Filmabend übers Internet: Alle sehen denselben Film zur selben Zeit und können dabei chatten.
         </p>
 
         <section className="mt-6">

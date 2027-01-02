@@ -13,7 +13,7 @@ export const headerTone = (paused: boolean) =>
 export function FilmLine({ title, paused, isHost }: { title: string; paused: boolean; isHost: boolean }) {
   return (
     <p role="status" data-testid="film-line" className="truncate text-xs text-text/75">
-      {paused ? (isHost ? "Pause. Es steht bei allen." : "Kurze Pause. Es steht bei allen.") : title}
+      {paused ? (isHost ? "Pause. Der Film steht bei allen." : "Kurze Pause. Der Film steht bei allen.") : title}
     </p>
   );
 }
@@ -48,7 +48,7 @@ interface SyncProps {
 export function SyncButton({ player, connected, isHost, onSync, narrow }: SyncProps) {
   const off = !connected || player === "detached" || player === "blocked";
   if (connected && (isHost || (player !== "synced" && !off))) return null;
-  const label = !connected ? "Verbindung unterbrochen" : off ? "Aufholen" : "Synchron. Klick zieht genau nach";
+  const label = !connected ? "Verbindung unterbrochen" : off ? "Aufholen" : "Synchron. Klick gleicht genau an";
   if (connected && off && !narrow)
     return (
       <button type="button" onClick={onSync} className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-lilac px-3 py-1.5 font-semibold text-plum hover:bg-lilac-light">

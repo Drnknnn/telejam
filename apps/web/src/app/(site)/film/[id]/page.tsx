@@ -58,7 +58,7 @@ export default async function Page({ params }: Props) {
         ) : (
           <Empty title="Noch kein Jam geplant">
             <Link href="/planen" className="font-semibold text-lilac hover:underline">
-              Selbst eine planen
+              Selbst einen planen
             </Link>
           </Empty>
         )}

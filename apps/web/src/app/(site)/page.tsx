@@ -72,12 +72,12 @@ export default async function Home() {
         </Row>
       )}
       {ideas.length > 0 && (
-        <Row title="Was zeigst du als Nächstes?" text="Such dir einen Film aus, setz eine Uhrzeit und lade deine Leute ein." href="/planen" action="Anderen Film suchen">
+        <Row title="Was zeigst du als Nächstes?" text="Such dir einen Film aus, leg eine Uhrzeit fest und lade deine Freunde ein." href="/planen" action="Anderen Film suchen">
           <FilmIdeas films={ideas} />
         </Row>
       )}
       {cinema.length > 0 && (
-        <Row title="Channels" text="Hier läuft immer etwas: kostenlose Filme von YouTube, für alle zur selben Zeit. Ohne Abo und ohne Plugin.">
+        <Row title="Channels" text="Hier laufen rund um die Uhr kostenlose Filme von YouTube. Du brauchst weder Abo noch Plugin.">
           <SessionGrid sessions={cinema} />
         </Row>
       )}
@@ -115,8 +115,7 @@ function Intro({ loggedIn }: { loggedIn: boolean }) {
       <div className="mx-auto max-w-6xl px-4 pt-20 pb-10 sm:px-8 sm:pt-28">
         <h1 className="display max-w-4xl text-6xl sm:text-8xl">Einer drückt Play. Alle jammen mit.</h1>
         <p className="mt-6 max-w-xl text-lg text-text/90">
-          Ein Jam ist ein Filmabend mit Host: Bei allen läuft derselbe Film zur selben Zeit, mit Chat neben dem
-          Bild und der Stimme des Hosts im Ohr.
+          Ein Jam ist ein Filmabend übers Internet: Alle sehen denselben Film zur selben Zeit, chatten dabei und hören den Host live.
         </p>
         <Link href={loggedIn ? "/planen" : "/register"} className="btn btn-primary mt-8 px-6 py-3 text-base">
           {loggedIn ? "Ersten Jam planen" : "Konto erstellen"}
@@ -139,9 +138,9 @@ function Intro({ loggedIn }: { loggedIn: boolean }) {
 
 function Pitch() {
   const steps = [
-    ["Plugin installieren", "Es steuert den Player bei Netflix und Prime Video. Du schaust mit deinem eigenen Abo. Für YouTube brauchst du es nicht."],
-    ["Jam aussuchen", "Komm in die Lobby. 30 Minuten vor dem Start geht sie auf."],
-    ["Zurücklehnen", "Nach dem Countdown öffnet sich der Film von selbst. Pausiert der Host, pausieren alle."],
+    ["Plugin installieren", "Das Plugin und ein eigenes Abo brauchst du nur für kostenpflichtige Streamingdienste. YouTube geht ohne."],
+    ["Jam aussuchen", "Die Lobby öffnet 30 Minuten vor dem Start. Dort könnt ihr schon chatten."],
+    ["Film schauen", "Der Film startet bei allen gleichzeitig. Drückt der Host auf Pause, hält er bei allen an."],
   ];
   return (
     <ol className="grid gap-8 md:grid-cols-3">

@@ -37,8 +37,7 @@ export default function Page() {
     <div className="mx-auto max-w-3xl px-4 py-12 sm:px-8">
       <h1 className="display mb-6 text-6xl">Das Plugin</h1>
       <p className="mb-8 max-w-2xl text-lg text-text/90">
-        Es öffnet den Film zum Start, hält deinen Player auf der Stelle des Hosts und zeigt den Chat neben dem
-        Bild. Für Chrome, Edge, Brave, Opera und Firefox am Computer. Jams über YouTube laufen auch ohne Plugin direkt auf TeleJam.
+        Es öffnet den Film zum Start, hält ihn bei allen synchron und zeigt den Chat neben dem Bild. Für Chrome, Edge, Brave, Opera und Firefox am Computer. Jams über YouTube laufen auch ohne Plugin direkt auf TeleJam.
       </p>
       <PluginStatus />
       <div className="flex flex-wrap gap-3">

@@ -131,7 +131,7 @@ export function HostPanel({ room, startsAt, you, counting, media, send, broken }
       )}
       {!inLobby && !you?.plugin && (
         <p className="mt-3 text-sm text-[#f5d565]">
-          Ohne Plugin führt dein Player nicht. Pause und Weiter gehen dann nur über diese Knöpfe, Spulen gar nicht.
+          Ohne Plugin kannst du den Film nur mit diesen Knöpfen anhalten und fortsetzen. Spulen geht dann nicht.
         </p>
       )}
       {(!room.url || broken) && (

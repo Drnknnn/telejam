@@ -84,7 +84,7 @@ export function SoundSetup({ discord, sessionId, isHost, host, film, needsPlugin
           {
             title: "Plugin installieren",
             done: false,
-            text: "Einmalig. Es öffnet den Film und hält ihn bei allen auf derselben Stelle.",
+            text: "Einmalig. Es öffnet den Film und hält ihn bei allen synchron.",
             action: (
               <>
                 <Link href="/plugin" target="_blank" onClick={() => setInstalling(true)} className={MAIN}>
@@ -99,14 +99,14 @@ export function SoundSetup({ discord, sessionId, isHost, host, film, needsPlugin
         ]
       : []),
     {
-      title: isHost ? "In deinen Raum kommen" : "Reinhören",
+      title: "Ins Foyer gehen",
       done: where === "room",
       text:
         where === "waiting"
-          ? "Du bist in Discord. Wir holen dich gleich ab."
+          ? "Du bist in Discord. Unser Bot verschiebt dich gleich in den Raum."
           : opened
-            ? "Klick in Discord beim Foyer auf „Sprachkanal beitreten“. Den Rest machen wir."
-            : "Einmal am Abend. Öffne Discord und tritt dem Foyer bei, ab da bringen wir dich von Jam zu Jam.",
+            ? "Klick in Discord beim Foyer auf „Sprachkanal beitreten“. Unser Bot verschiebt dich dann in den Raum."
+            : "Öffne Discord und geh in den Sprachkanal „Foyer“. Unser Bot verschiebt dich von dort in den Raum zum Jam.",
       action:
         where === "waiting" ? (
           <p className={`${MAIN} cursor-default! bg-raised! text-text!`}>
@@ -162,7 +162,7 @@ export function SoundSetup({ discord, sessionId, isHost, host, film, needsPlugin
             </h2>
             <p className="mt-2 flex items-center gap-2 text-muted">
               {isHost ? <Mic aria-hidden className="size-4" /> : <Headphones aria-hidden className="size-4" />}
-              {isHost ? "Alle im Raum hören dich." : hostHere ? `Du hörst ${host.name}.` : `${host.name} ist gerade nicht im Ton.`}
+              {isHost ? "Alle im Raum hören dich." : hostHere ? `Du hörst ${host.name}.` : `${host.name} ist gerade nicht im Discord-Raum.`}
             </p>
           </div>
         ) : early ? (
@@ -170,7 +170,7 @@ export function SoundSetup({ discord, sessionId, isHost, host, film, needsPlugin
             <h2 id="sound-title" className="display text-3xl">
               Du bist startklar
             </h2>
-            <p className="mt-2 text-muted">{host.name} ist noch nicht da. Sobald der Raum aufgeht, holen wir dich von selbst rein.</p>
+            <p className="mt-2 text-muted">{host.name} ist noch nicht da. Sobald der Raum öffnet, verschiebt dich unser Bot automatisch.</p>
             <button type="button" onClick={() => dialog.current?.close()} className={MAIN}>
               In die Lobby
             </button>
@@ -178,7 +178,7 @@ export function SoundSetup({ discord, sessionId, isHost, host, film, needsPlugin
         ) : (
           <>
             <h2 id="sound-title" className="display pt-3 text-3xl">
-              {isHost ? "Mach dich hörbar" : `${host.name} live hören`}
+              {isHost ? "Damit dich alle hören" : `${host.name} live hören`}
             </h2>
             <p className="mt-1 truncate text-muted">{film.title}</p>
             <DiscordResult />

@@ -93,7 +93,7 @@ export function CinemaStatus({ room, serverNow, player, connected, you, media, o
       <div className="flex items-center gap-2">
         <span className="flex-1">
           <span role="status" data-testid="sync-status">
-            {!connected ? "Verbindung unterbrochen …" : pause ? <>Pause, weiter um <Clock iso={new Date(room.playback.at).toISOString()} /> Uhr</> : you?.isHost && player === "synced" ? "Du führst. Alle jammen mit" : room.auto && player === "synced" ? "Synchron mit allen" : STATUS[player]}
+            {!connected ? "Verbindung unterbrochen …" : pause ? <>Pause, weiter um <Clock iso={new Date(room.playback.at).toISOString()} /> Uhr</> : you?.isHost && player === "synced" ? "Du steuerst den Film für alle" : room.auto && player === "synced" ? "Synchron mit allen" : STATUS[player]}
           </span>
           {!you?.isHost && !pause && <HostTime playback={room.playback} serverNow={serverNow} prefix={player === "synced" ? " · " : room.auto ? " · Film bei " : " · Host bei "} />}
         </span>

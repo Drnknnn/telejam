@@ -19,7 +19,7 @@ export function SoundLine({ room, you, send }: Props) {
     inside && (isHost || discord.hostHere)
       ? null
       : inside || (!isHost && discord.where === "waiting")
-        ? "Der Host ist gerade nicht im Ton"
+        ? "Der Host ist gerade nicht in Discord"
         : isHost
           ? "Dich hört gerade niemand"
           : "Du hörst den Host nicht";

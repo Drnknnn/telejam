@@ -213,7 +213,7 @@ async function demoEvening() {
   const how = await Promise.all([release(host), release(guest)]);
   console.log(`     Start: Host ${how[0]}, Gast ${how[1]}`);
   await until("Film läuft bei beiden", async () => !(await film(host)).paused && !(await film(guest)).paused);
-  await until("Host führt", async () => (await status(host)).includes("Du führst") || (await status(host)));
+  await until("Host führt", async () => (await status(host)).includes("Du steuerst") || (await status(host)));
   await until("Gleichstand unter 0,35 s", async () => { const d = await drift(host, guest); return d < 0.35 || d; }, 25_000);
   await until("Gast empfängt den Host in der Sidebar", receives(sidebar(guest)));
   await shot(filmPage(guest), "5-film-gast");
@@ -303,7 +303,7 @@ async function netflixEvening() {
   for (const who of [host, guest]) await filmPage(who).mouse.click(510, 712);
   await until("Netflix: Klick im Countdown gibt den Ton frei, Film startet ohne Knopf", async () => !(await film(host)).paused && !(await film(guest)).paused, 25_000, true);
   check("Netflix: pünktlicher Start", (await film(guest)).t < 3, (await film(guest)).t);
-  await until("Netflix: Host führt", async () => (await status(host)).includes("Du führst") || (await status(host)));
+  await until("Netflix: Host führt", async () => (await status(host)).includes("Du steuerst") || (await status(host)));
   await filmPage(host).evaluate(() => window.mock.userSeek(300));
   await until("Netflix: Gast springt mit", async () => (await film(guest)).t > 295, 8000);
   await until("Netflix: Gleichstand", async () => { const d = await drift(host, guest); return d < 0.35 || d; }, 25_000);
@@ -550,7 +550,7 @@ async function discordEvening() {
 
   await plan(host, "inception", "Demo-Player", "Discord-Abend");
   await openLobby(host, guest);
-  await until("Discord: Popup führt den Host zum ersten Schritt", shows(host, "Mach dich hörbar"));
+  await until("Discord: Popup führt den Host zum ersten Schritt", shows(host, "Damit dich alle hören"));
   await shot(host.page, "8-popup-host");
   check("Discord: Mikro und Webcam von TeleJam sind weg", (await host.page.getByRole("button", { name: /Mikro|Webcam/ }).count()) === 0);
   check("Discord: Ohne verbundenen Host stört den Gast kein Popup", (await popup(guest).count()) === 0);
@@ -611,7 +611,7 @@ async function discordEvening() {
 
   await host.page.getByRole("button", { name: "Film starten" }).click();
   await until("Discord: Der Film öffnet sich bei beiden von selbst", async () => Boolean(filmPage(host) && filmPage(guest)), 8000, true);
-  const line = filmPage(guest).frameLocator("iframe[title=TeleJam]").getByText("Der Host ist gerade nicht im Ton");
+  const line = filmPage(guest).frameLocator("iframe[title=TeleJam]").getByText("Der Host ist gerade nicht in Discord");
   await until("Discord: Neben dem Film steht kein unnötiger Hinweis", async () => (await filmPage(guest).frameLocator("iframe[title=TeleJam]").getByTestId("sync-status").count()) === 1 && (await line.count()) === 0);
   discord.enter(hostId, null);
   await until("Discord: Fliegt der Host raus, steht es neben dem Film", async () => (await line.count()) === 1);

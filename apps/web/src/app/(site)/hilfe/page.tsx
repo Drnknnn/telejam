@@ -22,33 +22,34 @@ export default function Page() {
   const channels = dauerkinoEnabled();
 
   const steps = [
-    ["Jam finden oder planen", "Sag bei einem Jam zu, oder such selbst einen Film aus und schick den Link an deine Leute."],
-    ["In die Lobby kommen", `Sie öffnet 30 Minuten vor dem Start. Dort wartet ihr und chattet${discord ? ", und TeleJam führt dich in den Ton" : ""}.`],
-    ["Zusammen schauen", "Nach dem Countdown läuft der Film bei allen zur selben Zeit. Pausiert der Host, pausieren alle."],
+    ["Jam finden oder planen", "Such dir einen Jam aus und klick auf „Ich bin dabei“. Oder plan selbst einen und schick deinen Freunden den Link."],
+    ["In die Lobby gehen", `Sie öffnet 30 Minuten vor dem Start. Dort könnt ihr schon chatten.${discord ? " Den Host hörst du über Discord." : ""}`],
+    ["Film schauen", "Der Film startet bei allen gleichzeitig. Drückt der Host auf Pause, hält er bei allen an."],
   ] as const;
 
-  const voice = discord ? "für die Stimme des Hosts" : null;
+  const voice = discord ? "optional" : null;
   const needs = [
-    { what: "Netflix und Prime Video", abo: "dein eigenes", plugin: "am Computer", discord: voice },
+    { what: "Kostenpflichtiger Streamingdienst", abo: "ja", plugin: "ja", discord: voice },
     { what: "YouTube", abo: null, plugin: null, discord: voice },
-    ...(channels ? [{ what: "Channels", abo: null, plugin: null, discord: null }] : []),
+    ...(channels ? [{ what: "TeleJam-Channels", abo: null, plugin: null, discord: null }] : []),
   ];
 
   const groups: { id: string; title: string; questions: Question[] }[] = [
     {
       id: "start",
-      title: "Zum Start",
+      title: "Allgemein",
       questions: [
-        { q: "Was ist ein Jam?", a: "Ein Filmabend mit Host. Alle sehen denselben Film zur selben Zeit, jeder auf seinem eigenen Gerät. Daneben läuft der Chat." },
+        { q: "Was ist ein Jam?", a: "Ein Filmabend übers Internet. Alle sehen denselben Film zur selben Zeit, jeder auf seinem eigenen Gerät. Ein Host steuert den Film, und nebenbei könnt ihr chatten." },
+        { q: "Welche Streamingdienste gehen?", a: "Netflix, Prime Video und YouTube." },
         {
           q: "Brauche ich ein eigenes Abo?",
-          a: "Für Netflix und Prime Video ja, jeder schaut mit seinem eigenen Abo. TeleJam überträgt keine Filme, es hält nur eure Player auf derselben Stelle. Bei YouTube brauchst du keins.",
+          a: "Bei kostenpflichtigen Streamingdiensten ja, und zwar jeder von euch. TeleJam überträgt keine Filme, sondern sorgt nur dafür, dass sie bei allen gleichzeitig laufen. Für YouTube brauchst du kein Abo.",
         },
         {
           q: "Was kostet TeleJam?",
           a: (
             <>
-              Nichts. TeleJam ist Open Source, und alle Funktionen sind für alle kostenlos. Wie du helfen kannst, steht unter{" "}
+              Nichts, alle Funktionen sind kostenlos. TeleJam ist Open Source. Wie du helfen kannst, steht unter{" "}
               <Link href="/mitmachen" className={link}>
                 Mitmachen
               </Link>
@@ -58,13 +59,13 @@ export default function Page() {
         },
         {
           q: "Geht das auch am Handy?",
-          a: `Zum Teil. Stöbern, planen und chatten geht überall, und YouTube läuft direkt auf TeleJam. Für Netflix und Prime Video brauchst du einen Computer, weil das Plugin nur dort läuft.`,
+          a: "Jams über YouTube kannst du am Handy schauen. Für kostenpflichtige Streamingdienste brauchst du einen Computer, weil das Plugin am Handy nicht läuft. Jams planen und chatten geht überall.",
         },
         ...(channels
           ? [
               {
                 q: "Was sind die Channels?",
-                a: "Dort laufen rund um die Uhr kostenlose Filme von YouTube, ohne Host und für alle zur selben Zeit. Du kannst jederzeit dazukommen. Neue Filme beginnen zur vollen Stunde, dazwischen ist Pause.",
+                a: "Dort laufen rund um die Uhr kostenlose Filme von YouTube, ohne Host. Du kannst jederzeit einsteigen. Jeder Film beginnt zur vollen Stunde, dazwischen ist Pause.",
               },
             ]
           : []),
@@ -72,43 +73,43 @@ export default function Page() {
     },
     {
       id: "plugin",
-      title: "Das Plugin",
+      title: "Plugin",
       questions: [
         {
           q: "Wann brauche ich es?",
           a: (
             <>
-              Nur für Jams über Netflix und Prime Video. Du installierst es einmal, danach arbeitet es von selbst.{" "}
+              Nur für kostenpflichtige Streamingdienste. Du installierst es einmal, danach läuft es automatisch.{" "}
               <Link href="/plugin" className={link}>
                 Zum Plugin
               </Link>
             </>
           ),
         },
-        { q: "Was macht es?", a: "Es öffnet den Film zum Start, hält deinen Player auf der Stelle des Hosts und zeigt den Chat neben dem Bild, auch im Vollbild." },
+        { q: "Was macht es?", a: "Es öffnet den Film zum Start, hält ihn bei allen synchron und zeigt den Chat neben dem Bild, auch im Vollbild." },
         { q: "In welchen Browsern läuft es?", a: "In Chrome, Edge, Brave, Opera und Firefox am Computer." },
         {
           q: "Sieht es mein Passwort oder was ich sonst schaue?",
-          a: "Nein. Es läuft nur auf Netflix, Amazon mit Prime Video und TeleJam und liest deine Anmeldung dort nicht aus. Übertragen wird, wo dein Player im Jam gerade steht.",
+          a: "Nein. Es läuft nur auf Netflix, Amazon (wegen Prime Video) und TeleJam und liest dort keine Zugangsdaten aus. Übertragen wird nur, was im Jam passiert, zum Beispiel ob dein Film gerade läuft.",
         },
-        { q: "Was passiert, wenn ich selbst pausiere?", a: "Nur dein Film hält an, die anderen schauen weiter. Mit „Aufholen“ springst du zurück zur Stelle des Hosts." },
+        { q: "Was passiert, wenn ich selbst pausiere?", a: "Dann hält nur dein Film an, bei den anderen läuft er weiter. Mit „Aufholen“ springst du wieder zur Stelle des Hosts." },
       ],
     },
     ...(discord
       ? [
           {
             id: "discord",
-            title: "Ton über Discord",
+            title: "Discord",
             questions: [
-              { q: "Wofür ist Discord da?", a: "Darüber hörst du den Host. Der Film und sein Ton kommen weiter von deinem Streamingdienst." },
+              { q: "Wofür brauche ich Discord?", a: "Um den Host zu hören. Er spricht während des Films in einem Sprachkanal auf unserem Discord-Server. Der Ton des Films kommt wie gewohnt vom Streamingdienst." },
               {
-                q: "Wie komme ich in den Ton?",
-                a: "Die Lobby führt dich hin. Beim ersten Mal verbindest du dein Discord-Konto. Danach betrittst du einmal am Abend auf unserem Server den Sprachkanal „Foyer“, und wir bringen dich von Jam zu Jam.",
+                q: "Wie höre ich den Host?",
+                a: "Verbinde in der Lobby einmalig dein Discord-Konto. Geh dann auf unserem Discord-Server in den Sprachkanal „Foyer“. Von dort verschiebt dich unser Bot automatisch in den Sprachkanal des Jams.",
               },
-              { q: "Muss ich Discord nutzen?", a: "Nein. Ohne Discord siehst du den Film und chattest mit, du hörst nur den Host nicht." },
+              { q: "Geht es auch ohne Discord?", a: "Ja. Film und Chat funktionieren genauso, du hörst nur den Host nicht." },
               {
                 q: "Kann mich jemand hören?",
-                a: "Nein. Im Foyer sind alle stumm, und im Jam spricht nur der Host. Er kann bis zu vier Leute zum Mitreden einladen. Erst wenn du annimmst, hört man dich.",
+                a: "Nein, als Zuschauer bist du dort stumm. Der Host kann aber bis zu vier Leute zum Mitreden einladen. Erst wenn du annimmst, können dich die anderen hören.",
               },
             ],
           },
@@ -126,37 +127,34 @@ export default function Page() {
               <Link href="/planen" className={link}>
                 Jam planen
               </Link>{" "}
-              einen Film oder füge einen YouTube-Link ein. Dann wählst du eine Uhrzeit oder „Sofort“. Den Link zum Teilen bekommst du gleich danach.
+              einen Film aus oder füge einen YouTube-Link ein. Wähl dann eine Uhrzeit oder „Sofort“. Danach bekommst du einen Link, den du verschicken kannst.
             </>
           ),
         },
-        { q: "Kann ich früher starten?", a: "Ja, sobald die Lobby offen ist. TeleJam fragt vorher nach, denn wer pünktlich kommt, verpasst dann den Anfang." },
-        { q: "Kann ich nur mit Freunden schauen?", a: "Ja. Wähl beim Planen „Nur mit Link“, dann taucht der Jam nirgends auf und nur Leute mit dem Link finden ihn." },
+        { q: "Kann ich früher starten?", a: "Ja, sobald die Lobby offen ist. Wer erst zur geplanten Zeit kommt, verpasst dann aber den Anfang. Deshalb fragt TeleJam vorher noch einmal nach." },
+        { q: "Kann ich nur mit Freunden schauen?", a: "Ja. Wähl beim Planen „Nur mit Link“. Der Jam wird dann nirgends angezeigt, und nur wer den Link hat, kann mitschauen." },
+        { q: "Was passiert, wenn ich zu spät komme?", a: "Bist du 30 Minuten nach der geplanten Zeit noch nicht in der Lobby, wird der Jam automatisch beendet." },
         {
-          q: "Was, wenn ich zu spät komme?",
-          a: "30 Minuten nach der Startzeit verfällt der Jam. Bist du in der Lobby, kannst du dir Zeit lassen.",
-        },
-        {
-          q: "Jemand stört im Chat. Was kann ich tun?",
-          a: "Klick im Chat auf den Namen. Du kannst Nachrichten löschen, die Person sperren oder jemanden zum Mod machen. Gegen Spoiler lassen sich Nachrichten verzögert anzeigen.",
+          q: "Was kann ich tun, wenn jemand im Chat stört?",
+          a: "Klick im Chat auf den Namen. Dort kannst du die Person sperren oder ihre Nachrichten löschen. Du kannst auch jemanden zum Mod machen, der dir dabei hilft.",
         },
       ],
     },
     {
       id: "probleme",
-      title: "Wenn etwas hakt",
+      title: "Probleme lösen",
       questions: [
-        { q: "Mein Film läuft nicht synchron.", a: "Kleine Abstände gleicht TeleJam selbst aus. Bist du weiter weg, klick auf „Aufholen“. Nach einer Werbepause kann es etwas dauern." },
-        { q: "Der Film startet ohne Ton.", a: "Manche Browser verlangen vor dem ersten Ton einen Klick. Dann steht im Countdown ein Knopf dafür." },
+        { q: "Mein Film läuft nicht synchron.", a: "Kleine Abweichungen gleicht TeleJam automatisch aus. Bei größeren klick auf „Aufholen“." },
+        { q: "Der Film startet ohne Ton.", a: "Manche Browser spielen Ton erst ab, wenn du einmal auf die Seite geklickt hast. Klick dann im Countdown auf „Ton freigeben“." },
         {
           q: "TeleJam erkennt mein Plugin nicht.",
           a: (
             <>
-              Lade die Seite neu und prüfe, ob das Plugin im Browser eingeschaltet ist. Unter{" "}
+              Prüf, ob das Plugin in deinem Browser eingeschaltet ist, und lade die Seite neu. Auf der{" "}
               <Link href="/plugin" className={link}>
-                Plugin
+                Plugin-Seite
               </Link>{" "}
-              steht, ob TeleJam es sieht.
+              siehst du, ob es erkannt wird.
             </>
           ),
         },
@@ -185,7 +183,7 @@ export default function Page() {
           <thead className="text-sm text-muted">
             <tr className="border-b border-line">
               <th scope="col" className="py-3 pr-4 font-semibold">
-                Ihr schaut über
+                Film läuft über
               </th>
               <th scope="col" className="py-3 pr-4 font-semibold">
                 Abo
@@ -214,7 +212,7 @@ export default function Page() {
           </tbody>
         </table>
       </div>
-      <p className="mt-3 text-sm text-muted">Ein TeleJam-Konto brauchst du immer, sobald du in eine Lobby gehst.</p>
+      <p className="mt-3 text-sm text-muted">{discord && "Über Discord hörst du den Host. "}Für die Lobby brauchst du immer ein kostenloses TeleJam-Konto.</p>
 
       {groups.map((group) => (
         <section key={group.id} id={group.id} className="scroll-mt-20">

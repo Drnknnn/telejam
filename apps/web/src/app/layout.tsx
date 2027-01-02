@@ -9,7 +9,7 @@ const gabarito = Gabarito({ subsets: ["latin"], variable: "--font-gabarito" });
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl()),
   title: { default: "TeleJam – Filmabende mit Host", template: "%s – TeleJam" },
-  description: "Einer drückt Play, alle jammen mit. Schau Filme mit anderen zur selben Zeit, mit Chat und der Stimme vom Host.",
+  description: "Einer drückt Play, alle jammen mit. Schau Filme mit anderen zur selben Zeit, mit Chat und einem Host, den alle live hören.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

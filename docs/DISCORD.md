@@ -35,7 +35,7 @@ Es gilt nur für diesen Jam und übersteht Neuladen und einen Neustart des Serve
 | Fall | Was passiert |
 |---|---|
 | Host startet ohne Discord | Hinweis „Dich hört noch niemand“, der Film startet trotzdem |
-| Host fliegt aus Discord | Film und Raum bleiben, neben dem Film steht „Der Host ist gerade nicht im Ton“ |
+| Host fliegt aus Discord | Film und Raum bleiben, neben dem Film steht „Der Host ist gerade nicht in Discord“ |
 | Host ist mitten im Jam ganz weg | Nach 15 Minuten endet der Jam |
 | Host kommt nicht | 30 Minuten nach der Startzeit verfällt der Jam. Ist er in der Lobby, darf er sich Zeit lassen |
 | Zuschauer ohne Discord | Schaut und chattet mit, hört den Host aber nicht |

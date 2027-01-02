@@ -18,7 +18,7 @@ function textFor(room: RoomSnapshot, you: string, hostName: string): [string, st
     return where === "waiting" ? ["Dein Raum öffnet sich", "Gleich bist du drin."] : ["Dich hört noch niemand", "Sobald du in Discord bist, öffnet sich dein Raum."];
   }
   if (!hostLinked) return ["Noch kein Ton", `${hostName} hat Discord noch nicht verbunden.`];
-  if (where === "waiting") return ["Du bist startklar", `Sobald ${hostName} da ist, holen wir dich in den Raum.`];
+  if (where === "waiting") return ["Du bist startklar", `Sobald ${hostName} da ist, kommst du automatisch in den Raum.`];
   const talks = room.guests.some((g) => g.id === you && !g.asked);
   if (where === "away") return talks ? ["Dich hört noch niemand", "Komm in den Discord-Raum, um mitzureden."] : ["Du hörst noch nichts", `Komm in den Discord-Raum, um ${hostName} zu hören.`];
   const heard = [...(hostHere ? [hostName] : []), ...heardGuests(room, you)];
