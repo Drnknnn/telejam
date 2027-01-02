@@ -489,7 +489,10 @@ async function earlyStart({ page }) {
   const two = (n) => String(n).padStart(2, "0");
   await page.getByLabel("Datum").fill(`${at.getFullYear()}-${two(at.getMonth() + 1)}-${two(at.getDate())}`);
   await page.getByLabel("Uhrzeit").fill(`${two(at.getHours())}:${two(at.getMinutes())}`);
-  await page.locator("#url").fill("https://www.netflix.com/title/70131314");
+  // Meist findet TeleJam den Link selbst, dann gibt es kein Feld dafür.
+  const found = page.getByRole("link", { name: "Film prüfen" });
+  await found.or(page.locator("#url")).first().waitFor();
+  if (!(await found.count())) await page.locator("#url").fill("https://www.netflix.com/title/70131314");
   await page.getByRole("button", { name: "Jam planen", exact: true }).click();
   await inNewLobby({ page });
   const start = page.getByRole("button", { name: "Film starten" });
